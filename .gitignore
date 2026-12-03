@@ -14,3 +14,8 @@ coverage/
 /docs/
 /e2e/
 /test/
+
+.vercel/
+!/test/
+/test/*
+!/test/workspace.test.tsx
