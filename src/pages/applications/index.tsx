@@ -22,6 +22,7 @@ import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom"
 import { api } from "../../services/http";
 import { BrandLogo } from "../../components/branding/BrandLogo";
 import { stageLabels } from "./stages";
+import { ManualApplication } from "./manual-application";
 import { DocumentActions } from "./document-actions";
 
 const pipelineActions: Record<string, string[]> = {
@@ -80,6 +81,7 @@ function PipelineAction({ id, status, isLead, action }: {
 
 export function Applications() {
   const user = useCurrentUser();
+  const [creating, setCreating] = useState(false);
   const [params, setParams] = useSearchParams();
   const requestedStage = params.get("stage") ?? "";
   const status = statuses.includes(requestedStage) ? requestedStage : "";
@@ -99,7 +101,12 @@ export function Applications() {
 
   return (
     <>
-      <Head title="Ứng viên" sub="Tìm kiếm và theo dõi hồ sơ ứng viên theo giai đoạn tuyển dụng." />
+      <Head title="Ứng viên" sub="Tìm kiếm và theo dõi hồ sơ ứng viên theo giai đoạn tuyển dụng.">
+        {user.groupId && <Button type="button" onClick={() => setCreating(true)}>Tạo hồ sơ thủ công</Button>}
+      </Head>
+      {creating && user.groupId && <ManualApplication groupId={user.groupId}
+        onClose={() => setCreating(false)}
+        onCreated={id => navigate(`/applications/${id}`, { state: detailState })} />}
       <Panel title="Hồ sơ ứng tuyển">
         <div className="mb-4 flex flex-wrap items-end gap-4">
           <div className="w-full sm:max-w-92">
@@ -266,6 +273,10 @@ export function ApplicationDetail() {
                   ["Nguồn", intake => displayLabel(intake.source)],
                   ["Trạng thái", intake => <Pill v={intake.status} />],
                   ["Tiếp nhận", intake => fmt(intake.createdAt)],
+                  ...(list(r.intakes).some(intake => intake.manualNote) ? [[
+                    "Ghi chú",
+                    (intake: { manualNote?: string }) => <span className="whitespace-pre-wrap wrap-anywhere">{intake.manualNote || "—"}</span>,
+                  ] as [string, (intake: { manualNote?: string }) => React.ReactNode]] : []),
                 ]} />
               </Panel>
               {latestAnswers.size > 0 && (
