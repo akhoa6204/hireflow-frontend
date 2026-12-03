@@ -9,3 +9,6 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+
+# Keep original design reference boards local
+/docs/branding/references/
