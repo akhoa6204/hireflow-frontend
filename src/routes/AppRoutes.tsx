@@ -6,6 +6,7 @@ import { WorkspaceLayout } from "../components/layout/WorkspaceLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { PublicRoute } from "./PublicRoute";
 
+const NotFound = lazy(() => import("../pages/not-found"));
 const Dashboard = lazy(() => import("../pages/dashboard").then(module => ({ default: module.Dashboard })));
 const Reports = lazy(() => import("../pages/dashboard").then(module => ({ default: module.Reports })));
 const Users = lazy(() => import("../pages/organization").then(module => ({ default: module.Users })));
@@ -66,7 +67,8 @@ export function AppRoutes() {
           </Route>
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
     </Suspense>
   );
