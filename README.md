@@ -1,5 +1,7 @@
 # HireFlow Frontend v1.0
 
+> Tài liệu nội bộ và bộ kiểm thử được giữ riêng trên máy phát triển. Các lệnh kiểm thử bên dưới cần bản cục bộ của các tệp này.
+
 ![HireFlow — Recruitment simplified.](public/branding/hireflow-logo-with-tagline.svg)
 React 18 + TypeScript + Vite + React Router + TanStack Query + Tailwind CSS. Utility classes nằm trực tiếp trong JSX. UI tiếng Việt, giữ tên module/trạng thái tiếng Anh theo backend.
 

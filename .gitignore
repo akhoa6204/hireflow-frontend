@@ -9,3 +9,8 @@ coverage/
 .env.*
 !.env.example
 .DS_Store
+
+# Local development support
+/docs/
+/e2e/
+/test/
