@@ -1,6 +1,6 @@
 export { Button } from "./button";
 export { Dialog } from "./dialog";
-export { Data, Msg, Pill } from "./feedback";
+export { Data, Pill } from "./feedback";
 export { Checkbox, Field, Input, Select, Textarea } from "./forms";
 export { Head, Panel } from "./layout";
 export { Progress } from "./progress";

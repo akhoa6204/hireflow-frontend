@@ -3,12 +3,15 @@ import type { User } from "./types";
 
 export const authService = {
   async restore() {
-    return await refresh() ? api<User>("/me") : null;
+    return (await refresh()) ? api<User>("/me") : null;
   },
 
   async login(credentials: { email: string; password: string }) {
     const { accessToken } = await api<{ accessToken: string }>(
-      "/auth/login", "POST", credentials, false,
+      "/auth/login",
+      "POST",
+      credentials,
+      false,
     );
     setToken(accessToken);
     try {

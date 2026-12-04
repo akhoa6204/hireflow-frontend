@@ -51,8 +51,3 @@ export function Data({
     <>{children(q.data)}</>
   );
 }
-
-/** Compatibility export for pages migrated in the next change. */
-export function Msg(_: { a: { busy: boolean } }) {
-  return null;
-}
