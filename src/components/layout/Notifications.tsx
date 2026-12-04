@@ -61,7 +61,7 @@ export function Notifications({ userId, onOpen }: { userId: string; onOpen: () =
           setOpen(false);
         }
       }}>
-      <Button type="button" variant="secondary" className="relative grid size-9 min-h-0 place-items-center !p-0"
+      <Button type="button" variant="secondary" className="relative grid size-9 min-h-0 place-items-center p-0!"
         aria-label={count ? `Thông báo, ${count} chưa đọc` : "Thông báo"} aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => { onOpen(); setOpen(value => !value); }}>
@@ -70,7 +70,7 @@ export function Notifications({ userId, onOpen }: { userId: string; onOpen: () =
         </svg>
         {count > 0 && <span aria-hidden="true" className="absolute -right-2 -top-2 rounded-full bg-accent px-1.5 text-[10px] leading-4 text-white">{count > 99 ? "99+" : count}</span>}
       </Button>
-      {open && <div className="fixed inset-x-3 top-12 z-40 pt-3 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-[28rem]">
+      {open && <div className="fixed inset-x-3 top-12 z-40 pt-3 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:w-md">
         <section id={menuId} aria-label="Thông báo" className="rounded-xl border border-line bg-surface p-3 shadow-lg sm:p-4">
           <h2 className="m-0 mb-3 text-base font-bold text-ink">Thông báo</h2>
             <Data q={query}>{() => notifications.length ? <>
@@ -89,7 +89,7 @@ export function Notifications({ userId, onOpen }: { userId: string; onOpen: () =
                 {notifications.slice(0, visibleCount).map(item => (
                   <li key={item.id}>
                     <Link to={item.href} onClick={() => { markRead([item.id]); setOpen(false); }}
-                      className={`block break-words rounded-lg border border-line p-3 text-ink no-underline hover:border-accent ${seen.has(item.id) ? "bg-surface" : "bg-accent-soft"}`}>
+                      className={`block wrap-break-word rounded-lg border border-line p-3 text-ink no-underline hover:border-accent ${seen.has(item.id) ? "bg-surface" : "bg-accent-soft"}`}>
                       <strong className="block text-sm">{item.title}{!seen.has(item.id) && <span className="sr-only"> · Chưa đọc</span>}</strong>
                       <span className="line-clamp-2 text-sm" title={item.detail}>{item.detail}</span>
                       <span className="text-xs text-muted">{fmt(item.at)}</span>

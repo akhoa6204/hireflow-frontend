@@ -1,18 +1,9 @@
 import { displayLabel } from "../../lib/labels";
 import { Progress } from "./progress";
 import { Button } from "./button";
-import type { useData, useAction } from "../../hooks/useRequests";
+import type { useData } from "../../hooks/useRequests";
 import type { ReactNode } from "react";
 import { Toast } from "./toast";
-
-export function Msg({ a }: { a: ReturnType<typeof useAction> }) {
-  return (
-    <>
-      {a.error && <Toast variant="error">{a.error}</Toast>}
-      {a.notice && <Toast>{a.notice}</Toast>}
-    </>
-  );
-}
 
 const positive = new Set([
   "OPEN",
@@ -59,4 +50,9 @@ export function Data({
   ) : (
     <>{children(q.data)}</>
   );
+}
+
+/** Compatibility export for pages migrated in the next change. */
+export function Msg(_: { a: { busy: boolean } }) {
+  return null;
 }
