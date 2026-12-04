@@ -41,6 +41,14 @@ export function Transition({
   children: ReactNode;
 }) {
   return show ? (
-    <div className={kind === "slide" ? "motion-safe:animate-ui-slide" : "motion-safe:animate-ui-fade"}>{children}</div>
+    <div
+      className={
+        kind === "slide"
+          ? "motion-safe:animate-ui-slide"
+          : "motion-safe:animate-ui-fade"
+      }
+    >
+      {children}
+    </div>
   ) : null;
 }

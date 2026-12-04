@@ -29,7 +29,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="bg-surface border border-line rounded-panel shadow-panel min-w-0 [padding:clamp(1rem,_2.5vw,_1.5rem)] mb-[1.15rem]">
+    <section className="bg-surface border border-line rounded-panel shadow-panel min-w-0 p-[clamp(1rem,2.5vw,1.5rem)] mb-[1.15rem]">
       <Typography as="h2">{title}</Typography>
       {children}
     </section>

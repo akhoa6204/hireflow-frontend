@@ -1,3 +1,4 @@
+import { useToasts } from "../components/ui/ToastProvider";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../services/http";
@@ -43,24 +44,22 @@ export function usePagedData(
 
 export function useAction() {
   const q = useQueryClient();
-  const [busy, B] = useState(false),
-    [error, E] = useState(""),
-    [notice, N] = useState("");
-  async function run(fn: () => Promise<any>) {
-    B(true);
-    E("");
-    N("");
+  const toasts = useToasts();
+  const [busy, setBusy] = useState(false);
+  async function run<T>(fn: () => Promise<T>) {
+    setBusy(true);
     try {
-      const v = await fn();
+      const value = await fn();
       await q.invalidateQueries();
-      N("Thao tác thành công");
-      return v;
-    } catch (e) {
-      E(String((e as Error).message));
+      toasts?.notify("success", "Thao tác thành công");
+      return value;
+    } catch (error) {
+      toasts?.notify("error", error instanceof Error ? error.message : String(error));
       return undefined;
     } finally {
-      B(false);
+      setBusy(false);
     }
   }
-  return { busy, error, notice, run };
+
+  return { busy, run };
 }

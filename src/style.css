@@ -25,33 +25,30 @@
   --animate-ui-pulse: ui-pulse 1.5s ease-in-out infinite alternate;
   --animate-ui-fade: ui-fade 180ms ease-out;
   --animate-ui-slide: ui-slide 180ms ease-out;
-}
-
-:root {
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23516278' stroke-width='1.5'/%3E%3C/svg%3E");
-}
 
-@keyframes ui-spin {
-  to {
-    transform: rotate(270deg);
+  @keyframes ui-spin {
+    to {
+      transform: rotate(270deg);
+    }
   }
-}
 
-@keyframes ui-pulse {
-  to {
-    opacity: 0.5;
+  @keyframes ui-pulse {
+    to {
+      opacity: 0.5;
+    }
   }
-}
 
-@keyframes ui-fade {
-  from {
-    opacity: 0;
+  @keyframes ui-fade {
+    from {
+      opacity: 0;
+    }
   }
-}
 
-@keyframes ui-slide {
-  from {
-    opacity: 0;
-    transform: translateY(0.4rem);
+  @keyframes ui-slide {
+    from {
+      opacity: 0;
+      transform: translateY(0.4rem);
+    }
   }
 }

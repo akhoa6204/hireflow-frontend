@@ -26,7 +26,9 @@ export function Button({
         "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#2d92ad]",
         variants[variant],
         className,
-      ].filter(Boolean).join(" ")}
+      ]
+        .filter(Boolean)
+        .join(" ")}
     />
   );
 }
