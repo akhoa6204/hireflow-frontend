@@ -1,3 +1,4 @@
+import { ToastProvider } from "../components/ui/ToastProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "../hooks/useAuth";
 import { AppRoutes } from "../routes/AppRoutes";
@@ -10,7 +11,9 @@ export function App() {
   return (
     <QueryClientProvider client={client}>
       <AuthProvider>
-        <AppRoutes />
+        <ToastProvider>
+          <AppRoutes />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
