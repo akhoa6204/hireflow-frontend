@@ -33,7 +33,7 @@ const navigationGroups = [
     ],
   },
   { label: "Kênh tiếp nhận", paths: ["/forms", "/inbox"] },
-  { label: "Tài khoản", paths: ["/profile"] },
+  { label: "Tài khoản", paths: ["/system-config", "/profile"] },
 ];
 
 const detailPages = [
