@@ -1,13 +1,14 @@
 import { FormEvent } from "react";
 import type { Row } from "../services/types";
 
-export const fmt = (v: string | number | Date | null | undefined) => (
-  v ? new Date(v).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "—"
-);
+export const fmt = (v: string | number | Date | null | undefined) =>
+  v
+    ? new Date(v).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
+    : "—";
 
 export const list = (v: any) => (Array.isArray(v) ? v : []);
 
-export const split = (s: string) =>
+export const split = (s = "") =>
   s
     .split(",")
     .map((x) => x.trim())

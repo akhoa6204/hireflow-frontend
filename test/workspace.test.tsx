@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataTable, Pagination, Select } from "../src/components/ui";
+import { split } from "../src/lib/format";
+import { JobFields } from "../src/pages/jobs/JobFields";
 import { ProtectedRoute } from "../src/routes/ProtectedRoute";
 
 const state = vi.hoisted(() => ({ user: null as null | { role: string }, loading: false }));
@@ -51,4 +53,22 @@ it("shows a semantic empty table and changes the requested page", () => {
   expect(screen.getByRole("button", { name: "Trang 2" }).getAttribute("aria-current")).toBe("page");
   fireEvent.click(screen.getByRole("button", { name: "Trang 3" }));
   expect(onChange).toHaveBeenCalledWith(3);
+});
+
+
+it("submits JD fields using API keys and accepts empty skills", () => {
+  render(
+    <form aria-label="Chỉnh sửa vị trí">
+      <JobFields job={{ title: "Backend Developer", skills: ["TypeScript"], headcount: 5 }} />
+    </form>,
+  );
+  fireEvent.change(screen.getByLabelText("JD"), { target: { value: "JD đã cập nhật" } });
+  fireEvent.change(screen.getByLabelText("Kỹ năng"), { target: { value: "" } });
+  const fields = new FormData(screen.getByRole("form", { name: "Chỉnh sửa vị trí" }) as HTMLFormElement);
+  expect(fields.get("title")).toBe("Backend Developer");
+  expect(fields.get("headcount")).toBe("5");
+  expect(fields.get("description")).toBe("JD đã cập nhật");
+  expect(fields.get("skills")).toBe("");
+  expect(split("")).toEqual([]);
+  expect(split(undefined)).toEqual([]);
 });
