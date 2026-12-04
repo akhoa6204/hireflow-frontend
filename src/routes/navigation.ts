@@ -12,6 +12,7 @@ export const menu: [string, string, string, RoleList][] = [
   ["/interviews", "Lịch phỏng vấn", "▦", ["HR_LEAD", "RECRUITER"]],
   ["/talent-pool", "Ứng viên tiềm năng", "◇", ["HR_LEAD", "RECRUITER"]],
   ["/reports", "Báo cáo", "▥", ["HR_LEAD", "RECRUITER"]],
+  ["/system-config", "Cấu hình hệ thống", "⚙", ["ADMIN"]],
   ["/profile", "Hồ sơ cá nhân", "⚙", ["ADMIN", "HR_LEAD", "RECRUITER"]],
 ];
 

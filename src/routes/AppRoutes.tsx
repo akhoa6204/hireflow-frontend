@@ -22,6 +22,7 @@ const Forms = lazy(() => import("../pages/communication").then(module => ({ defa
 const FormDetail = lazy(() => import("../pages/communication/form-detail").then(module => ({ default: module.FormDetail })));
 const Interviews = lazy(() => import("../pages/interviews").then(module => ({ default: module.Interviews })));
 const Talent = lazy(() => import("../pages/talent").then(module => ({ default: module.Talent })));
+const SystemConfig = lazy(() => import("../pages/system-config").then(module => ({ default: module.SystemConfigPage })));
 const Profile = lazy(() => import("../pages/profile").then(module => ({ default: module.Profile })));
 
 export function AppRoutes() {
@@ -39,6 +40,9 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<WorkspaceLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route element={<ProtectedRoute section="/system-config" />}>
+            <Route path="/system-config" element={<SystemConfig />} />
+          </Route>
           <Route path="/profile" element={<Profile />} />
           <Route element={<ProtectedRoute section="/users" />}>
             <Route path="/users" element={<Users />} />
