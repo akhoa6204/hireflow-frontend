@@ -4,7 +4,9 @@ import type { Row } from "../../services/types";
 export function FeedbackDetails({ feedback }: { feedback: Row }) {
   return (
     <details className="min-w-36 text-sm">
-      <summary className="cursor-pointer font-semibold text-accent">Xem chi tiết</summary>
+      <summary className="cursor-pointer font-semibold text-accent">
+        Xem chi tiết
+      </summary>
       <dl className="my-2 grid gap-1.5">
         {[
           ["Đề xuất", displayLabel(feedback.recommendation)],

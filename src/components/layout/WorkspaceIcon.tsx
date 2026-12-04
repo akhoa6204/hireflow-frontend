@@ -12,6 +12,8 @@ const paths: Record<string, string> = {
   "/reports": "M3 3v18h18M8 16v-4m5 4V8m5 8V5",
   "/forms": "M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4",
   "/inbox": "M3 5h18v14H3zM3 6l9 7 9-7",
+  "/system-config":
+    "M4 7h7m4 0h5M4 12h3m4 0h9M4 17h11m4 0h1M11 5h4v4h-4zM7 10h4v4H7zM15 15h4v4h-4z",
   "/profile":
     "M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
   close: "m6 6 12 12M18 6 6 18",

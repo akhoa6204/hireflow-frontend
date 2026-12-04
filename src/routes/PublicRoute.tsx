@@ -5,9 +5,22 @@ export function PublicRoute({ allowAuthenticated = false }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (allowAuthenticated) return <Outlet />;
-  if (loading) return <main className="min-h-dvh grid place-items-center p-4 [background:radial-gradient(ellipse_at_12%_10%,_#224d52,_transparent_55%),_var(--color-sidebar)] text-white" role="status">Đang khôi phục phiên…</main>;
+  if (loading)
+    return (
+      <main
+        className="min-h-dvh grid place-items-center p-4 [background:radial-gradient(ellipse_at_12%_10%,#224d52,transparent_55%),var(--color-sidebar)] text-white"
+        role="status"
+      >
+        Đang khôi phục phiên…
+      </main>
+    );
   const from = location.state?.from;
-  const destination = typeof from === "string" && from.startsWith("/") &&
-    !from.startsWith("//") && !from.startsWith("/login") ? from : "/dashboard";
+  const destination =
+    typeof from === "string" &&
+    from.startsWith("/") &&
+    !from.startsWith("//") &&
+    !from.startsWith("/login")
+      ? from
+      : "/dashboard";
   return user ? <Navigate to={destination} replace /> : <Outlet />;
 }
