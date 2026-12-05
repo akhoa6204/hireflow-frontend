@@ -25,7 +25,7 @@ export function GroupMembersPanel({
         available={model.availableMembers}
         memberIds={memberIds}
         onChange={onChange}
-        editable={model.canManage}
+        editable={model.canManageMembers}
         busy={model.action.busy}
         removeMemberIds={removeMemberIds}
         onToggleRemove={onToggleRemove}

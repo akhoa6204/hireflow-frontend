@@ -102,6 +102,7 @@ export function AppRoutes() {
             <Route path="/profile" element={<Profile />} />
             <Route element={<ProtectedRoute section="/users" />}>
               <Route path="/users" element={<Users />} />
+              <Route path="/users/new" element={<UserDetail creating />} />
               <Route path="/groups" element={<Groups />} />
               <Route path="/groups/:id" element={<GroupDetail />} />
             </Route>
