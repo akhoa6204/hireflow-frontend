@@ -19,6 +19,8 @@ export function GroupMembersTable({
   removeMemberIds,
   onToggleRemove,
   canRemoveMember,
+  showEmail = false,
+  empty = "Nhóm chưa có thành viên.",
 }: {
   members: Row[];
   available: Row[];
@@ -28,7 +30,9 @@ export function GroupMembersTable({
   busy: boolean;
   removeMemberIds: string[];
   onToggleRemove: (id: string) => void;
-  canRemoveMember: (id: string) => boolean;
+  canRemoveMember: (user: Row) => boolean;
+  showEmail?: boolean;
+  empty?: string;
 }) {
   const navigate = useNavigate();
   const [activeRow, setActiveRow] = useState<string>();
@@ -62,7 +66,7 @@ export function GroupMembersTable({
   return (
     <DataTable<MemberRow>
       rows={rows}
-      empty="Nhóm chưa có thành viên."
+      empty={empty}
       onRowClick={(row) => {
         if (row.kind === "saved") navigate(`/users/${row.id}`);
         if (row.kind === "blank" && !busy) setActiveRow(row.id);
@@ -110,6 +114,9 @@ export function GroupMembersTable({
             );
           },
         ],
+        ...(showEmail
+          ? [["Email", (row: MemberRow) => row.kind !== "blank" && row.user.email] as [string, (row: MemberRow) => React.ReactNode]]
+          : []),
         [
           "Vai trò",
           (row) =>
@@ -134,7 +141,7 @@ export function GroupMembersTable({
                 "Thao tác",
                 (row: MemberRow) =>
                   row.kind !== "blank" &&
-                  (row.kind === "pending" || canRemoveMember(row.id)) && (
+                  (row.kind === "pending" || canRemoveMember(row.user)) && (
                     <button
                       type="button"
                       title={

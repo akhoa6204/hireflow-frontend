@@ -8,9 +8,9 @@ import { InviteUserPage } from "./InviteUserPage";
 import { UserDetailsPanel } from "./UserDetailsPanel";
 import { useUserDetail } from "./useUserDetail";
 
-export function UserDetail() {
+export function UserDetail({ creating = false }: { creating?: boolean }) {
   const { id } = useParams();
-  return id === "new" ? <InviteUserPage /> : <UserEditor key={id} />;
+  return creating ? <InviteUserPage /> : <UserEditor key={id} />;
 }
 
 function UserEditor() {
@@ -48,13 +48,13 @@ function UserEditor() {
                 form={formId}
                 disabled={model.action.busy || !name.trim()}
               />
-            ) : (
+            ) : isAdmin ? (
               <HeaderAction
                 icon="add"
                 label="Tạo mới"
                 onClick={() => navigate("/users/new")}
               />
-            )}
+            ) : null}
             <HeaderAction
               icon="logout"
               label="Thoát"

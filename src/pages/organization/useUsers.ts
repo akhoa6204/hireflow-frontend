@@ -7,22 +7,20 @@ import type { FormEvent } from "react";
 
 export function useUsers() {
   const u = useCurrentUser(),
-    q = useData("/users?limit=100"),
-    g = useData("/groups"),
+    q = useData("/users?limit=100", u.role === "ADMIN"),
+    g = useData("/groups", u.role === "ADMIN"),
     forms = useData("/forms/team?limit=100", u.role === "HR_LEAD"),
     a = useAction();
 
   function inviteUser(e: FormEvent<HTMLFormElement>) {
     const b = form(e);
-    if (a.busy) return;
+    if (u.role !== "ADMIN" || a.busy) return;
     return a.run(async () => {
       const result = await api("/users/invitations", "POST", {
         fullName: b.fullName,
         email: b.email,
-        role: u.role === "HR_LEAD" ? "RECRUITER" : b.role,
-        ...((u.role === "HR_LEAD" ? u.groupId : b.groupId)
-          ? { groupId: u.role === "HR_LEAD" ? u.groupId : b.groupId }
-          : {}),
+        role: b.role,
+        ...(b.groupId ? { groupId: b.groupId } : {}),
       });
       if (result.delivery !== "SENT")
         throw new Error(
