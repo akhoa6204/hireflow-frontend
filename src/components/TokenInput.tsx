@@ -94,7 +94,7 @@ export function TokenInput({ name, initialValues, label, email = false, maxLengt
           </svg>
         </button>
       </span>)}
-      <input ref={input} id={`${name}-entry`} type="text" inputMode={email ? "email" : "text"} autoComplete="off" value={draft} onChange={handleChange}
+      <input ref={input} id={`${name}-entry`} aria-label={label} type="text" inputMode={email ? "email" : "text"} autoComplete="off" value={draft} onChange={handleChange}
         onKeyDown={handleKeyDown} onBlur={() => { if (draft.trim()) { addTokens([draft]); setDraft(""); } }}
         placeholder={email ? "Thêm email" : "Thêm kỹ năng"}
         className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:outline-accent border-0 bg-transparent p-1 text-sm font-normal outline-none" />

@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { JobGroupAllocation, type Change } from "./JobGroupAllocation";
 import { JobDescription } from "./JobDescription";
-import { JobFields } from "./JobFields";
+import { initialJobFields, JobFields, type JobFieldValues } from "./JobFields";
 import { useJobDetail } from "./useJobDetail";
 import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
 import { Data, Panel } from "../../components/ui";
@@ -47,8 +47,23 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
   const navigate = useNavigate();
   const fields = useRef<HTMLFormElement>(null);
   const savedId = useRef<string | undefined>(job?.id);
-  const savedValues = useRef<string>();
-  const [changed, setChanged] = useState(false);
+  const [savedValues, setSavedValues] = useState(() => initialJobFields(job));
+  const [values, setValues] = useState(savedValues);
+  const changed = (Object.keys(values) as (keyof JobFieldValues)[]).some(
+    (key) => values[key] !== savedValues[key],
+  );
+  const changeField = useCallback(
+    (field: keyof JobFieldValues, value: string) => {
+      setValues((current) =>
+        current[field] === value ? current : { ...current, [field]: value },
+      );
+    },
+    [],
+  );
+  const changeSkills = useCallback(
+    (value: string) => changeField("skills", value),
+    [changeField],
+  );
   const [changes, setChanges] = useState<Record<string, Change>>({});
   const {
     a,
@@ -75,12 +90,6 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       (editable && !fields.current?.reportValidity())
     )
       return;
-    const values = Object.fromEntries(
-      new FormData(fields.current ?? undefined),
-    ) as Record<string, string>;
-    const originalDeadline = fields.current?.querySelector<HTMLInputElement>(
-      'input[name="deadline"]',
-    )?.defaultValue;
     const payload = {
       title: values.title,
       department: values.department,
@@ -88,7 +97,8 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       description: values.description,
       skills: split(values.skills),
       headcount: Number(values.headcount),
-      ...(values.deadline && (!job || values.deadline !== originalDeadline)
+      ...(values.deadline &&
+      (!savedId.current || values.deadline !== savedValues.deadline)
         ? { deadline: iso(values.deadline) }
         : {}),
     };
@@ -106,10 +116,10 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
         const updateFields = () => api(`/jobs/${id}`, "PATCH", payload);
         const alreadyCreated = Boolean(id);
         const updateFirst =
-          changed && (!job || payload.headcount >= job.headcount);
+          changed &&
+          (!job || payload.headcount >= Number(savedValues.headcount));
         const markFieldsSaved = () => {
-          savedValues.current = JSON.stringify(values);
-          setChanged(false);
+          setSavedValues(values);
         };
         if (!id) {
           const created = await api("/jobs", "POST", payload);
@@ -147,30 +157,9 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       });
   }
 
-  function trackChanges(skills?: string) {
-    const form = fields.current;
-    if (!form || a.busy) return;
-    const values = Object.fromEntries(new FormData(form));
-    const initial = Object.fromEntries(
-      Array.from(form.querySelectorAll("input[name], textarea[name]")).map(
-        (input) => {
-          const field = input as HTMLInputElement | HTMLTextAreaElement;
-          return [field.name, field.defaultValue];
-        },
-      ),
-    );
-    initial.skills = list(job?.skills).join(",");
-    if (skills !== undefined) values.skills = skills;
-    setChanged(
-      JSON.stringify(values) !==
-        (savedValues.current ?? JSON.stringify(initial)),
-    );
-  }
-
   const editor = editable && (
     <form
       ref={fields}
-      onChange={() => trackChanges()}
       onSubmit={(event) => {
         event.preventDefault();
         save();
@@ -180,7 +169,12 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
         disabled={a.busy}
         className="m-0 grid min-w-0 grid-cols-1 items-start md:grid-cols-3 gap-4 border-0 p-0"
       >
-        <JobFields job={job} onSkillsChange={trackChanges} />
+        <JobFields
+          values={values}
+          initialSkills={list(job?.skills)}
+          onChange={changeField}
+          onSkillsChange={changeSkills}
+        />
       </fieldset>
     </form>
   );
