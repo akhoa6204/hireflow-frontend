@@ -19,7 +19,7 @@ export function useUserDetail() {
 
   function saveName(event: FormEvent<HTMLFormElement>) {
     const { fullName } = form(event);
-    void action.run(() =>
+    return action.run(() =>
       api(`/users/${encodeURIComponent(id)}`, "PATCH", {
         fullName,
       }),
@@ -41,18 +41,30 @@ export function useUserDetail() {
 
   function reactivateUser() {
     setConfirming(false);
-    void action.run(() => api(`/users/${encodeURIComponent(id)}/reactivate`, "POST"));
+    void action.run(() =>
+      api(`/users/${encodeURIComponent(id)}/reactivate`, "POST"),
+    );
   }
 
   return {
-    actor, query, action, confirming, setConfirming, handoverOpen, setHandoverOpen,
-    transferred, saveName, handoverApplications, reactivateUser,
+    actor,
+    query,
+    action,
+    confirming,
+    setConfirming,
+    handoverOpen,
+    setHandoverOpen,
+    transferred,
+    saveName,
+    handoverApplications,
+    reactivateUser,
     replacementOptions: list(users.data)
-      .filter((candidate) =>
-        candidate.id !== query.data?.id &&
-        candidate.groupId === query.data?.group?.id &&
-        candidate.role === "RECRUITER" &&
-        candidate.status === "ACTIVE",
+      .filter(
+        (candidate) =>
+          candidate.id !== query.data?.id &&
+          candidate.groupId === query.data?.group?.id &&
+          candidate.role === "RECRUITER" &&
+          candidate.status === "ACTIVE",
       )
       .map((candidate): [string, string] => [candidate.id, candidate.fullName]),
   };

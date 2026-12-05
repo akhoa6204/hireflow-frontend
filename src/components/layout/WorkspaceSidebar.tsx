@@ -26,6 +26,7 @@ import type { useWorkspaceLayout } from "./useWorkspaceLayout";
 
 export function WorkspaceSidebar({ model }: { model: ReturnType<typeof useWorkspaceLayout> }) {
   const {
+    user,
     mobileOpen,
     compact,
     allowed,
@@ -73,6 +74,7 @@ export function WorkspaceSidebar({ model }: { model: ReturnType<typeof useWorksp
       </div>
       <nav aria-label="Điều hướng chính" className="grid gap-5">
         {navigationGroups.map(({ label, paths }) => {
+          if (user.role === "ADMIN" && paths.includes("/jobs")) return null;
           const links = allowed.filter(([path]) => paths.includes(path));
           if (!links.length) return null;
           return (

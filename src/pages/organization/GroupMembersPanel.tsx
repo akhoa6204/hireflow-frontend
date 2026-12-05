@@ -1,35 +1,35 @@
-import { GroupMembersTable } from "./GroupMembersTable";
-import {
-  Button, Panel
-} from "../../components/ui";
-import { list } from "../../lib/format";
-
+import { Panel } from "../../components/ui";
 import type { Row } from "../../services/types";
+import { GroupMembersTable } from "./GroupMembersTable";
 import type { useGroupDetail } from "./useGroupDetail";
 
-export function GroupMembersPanel({ group, model }: {
-  group: Row;
+export function GroupMembersPanel({
+  members,
+  model,
+  memberIds,
+  onChange,
+  removeMemberIds,
+  onToggleRemove,
+}: {
+  members: Row[];
   model: ReturnType<typeof useGroupDetail>;
+  memberIds: string[];
+  removeMemberIds: string[];
+  onToggleRemove: (id: string) => void;
+  onChange: (ids: string[]) => void;
 }) {
-  const { action, setMember, canRemoveMember } = model;
   return (
-    <Panel title={group.name}>
+    <Panel title="Thành viên">
       <GroupMembersTable
-        members={list(group.users)}
-        linkToUser
-        empty="Nhóm chưa có thành viên."
-        renderAction={(user) =>
-          canRemoveMember(user.id) ? (
-            <Button
-              type="button"
-              variant="danger"
-              disabled={action.busy}
-              onClick={() => setMember(user.id)}
-            >
-              Gỡ khỏi nhóm
-            </Button>
-          ) : null
-        }
+        members={members}
+        available={model.availableMembers}
+        memberIds={memberIds}
+        onChange={onChange}
+        editable={model.canManage}
+        busy={model.action.busy}
+        removeMemberIds={removeMemberIds}
+        onToggleRemove={onToggleRemove}
+        canRemoveMember={model.canRemoveMember}
       />
     </Panel>
   );

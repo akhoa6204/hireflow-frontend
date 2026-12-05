@@ -14,7 +14,8 @@ export function useUsers() {
 
   function inviteUser(e: FormEvent<HTMLFormElement>) {
     const b = form(e);
-    void a.run(async () => {
+    if (a.busy) return;
+    return a.run(async () => {
       const result = await api("/users/invitations", "POST", {
         fullName: b.fullName,
         email: b.email,
@@ -32,13 +33,16 @@ export function useUsers() {
   }
 
   function deactivateUser(id: string) {
-    if (confirm("Vô hiệu hóa tài khoản?")) {
-      void a.run(() => api(`/users/${id}/deactivate`, "POST"));
-    }
+    return a.run(() => api(`/users/${id}/deactivate`, "POST"));
   }
 
   return {
-    u, q, forms, a, inviteUser, deactivateUser,
+    u,
+    q,
+    forms,
+    a,
+    inviteUser,
+    deactivateUser,
     isAdmin: u.role === "ADMIN",
     groupOptions: opt(list(g.data), "name"),
   };
