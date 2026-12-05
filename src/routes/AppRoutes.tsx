@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Progress } from "../components/ui";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Login, PublicForm } from "../pages/auth";
 import { WorkspaceLayout } from "../components/layout/WorkspaceLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { DataDeletionPage, LandingPage, PrivacyPage, TermsPage } from "../pages/public/PublicSite";
 import { PublicRoute } from "./PublicRoute";
 
 const NotFound = lazy(() => import("../pages/not-found"));
@@ -128,7 +129,10 @@ export function AppRoutes() {
             </Route>
           </Route>
         </Route>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/data-deletion" element={<DataDeletionPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

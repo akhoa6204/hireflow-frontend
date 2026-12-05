@@ -1,0 +1,14 @@
+.integration-tool {
+  offset-path: ellipse(50% 35% at 50% 50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .integration-tool {
+    animation: integration-orbit 20s linear infinite;
+  }
+}
+
+@keyframes integration-orbit {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}

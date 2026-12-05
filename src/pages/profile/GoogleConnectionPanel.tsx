@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { googlePermissionsUrl } from "../public/PublicSite";
 import { profileCard } from "./profile-styles";
 import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
 import { Button, Data, Pill } from "../../components/ui";
@@ -10,6 +12,7 @@ export function GoogleConnectionPanel({ model }: { model: ReturnType<typeof useP
     google,
     connectGoogle,
     disconnectGoogle,
+    revocationUnconfirmed,
     getGoogleState,
   } = model;
 
@@ -27,10 +30,14 @@ export function GoogleConnectionPanel({ model }: { model: ReturnType<typeof useP
             Kết nối Google
           </h2>
           <p className="m-0 mt-1 text-sm text-muted">
-            Dùng Gmail để nhận hồ sơ và Google Calendar để đặt lịch phỏng
-            vấn.
+            Kết nối Gmail để nhận và gửi thư tuyển dụng, Forms và Drive để nhập hồ sơ từ biểu mẫu, và Calendar để quản lý lịch phỏng vấn.
           </p>
         </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <Link to="/privacy">Cách HireFlow sử dụng dữ liệu Google</Link>
+        <Link to="/data-deletion">Yêu cầu xóa dữ liệu</Link>
       </div>
 
       <Data q={google}>
@@ -60,6 +67,16 @@ export function GoogleConnectionPanel({ model }: { model: ReturnType<typeof useP
                   {warning}
                 </p>
               )}
+              {revocationUnconfirmed && !connected && (
+                <p role="status" className="m-0 text-sm text-amber-900">
+                  HireFlow đã ngắt kết nối. Google chưa xác nhận thu hồi quyền truy cập.
+                </p>
+              )}
+              {!connected && status.email && (
+                <a className="text-sm" href={googlePermissionsUrl}>
+                  Quản lý quyền truy cập trong Tài khoản Google
+                </a>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -69,7 +86,7 @@ export function GoogleConnectionPanel({ model }: { model: ReturnType<typeof useP
                 >
                   {status.email ? "Kết nối lại Google" : "Kết nối Google"}
                 </Button>
-                {connected && (
+                {(connected || status.status === "ERROR") && (
                   <Button
                     type="button"
                     variant="danger"
