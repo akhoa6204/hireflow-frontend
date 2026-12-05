@@ -1,23 +1,28 @@
+import { TokenInput } from "../../components/TokenInput";
 import { useId } from "react";
 import { Field, Textarea } from "../../components/ui";
 import { list } from "../../lib/format";
 import type { Row } from "../../services/types";
 
-export function JobFields({ job }: { job?: Row }) {
-  const editing = Boolean(job);
+export function JobFields({ job, onSkillsChange }: { job?: Row; onSkillsChange?: (value: string) => void }) {
   const descriptionId = useId();
+  const deadline = job?.deadline ? new Date(job.deadline) : undefined;
+  const localDeadline = deadline
+    ? new Date(deadline.getTime() - deadline.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16)
+    : "";
 
   return (
     <>
       <Field label="Tên vị trí" name="title" defaultValue={job?.title} />
-      <Field label="Phòng ban" name="department" defaultValue={job?.department} />
-      <Field label="Cấp độ" name="level" defaultValue={job?.level} />
       <Field
-        label={editing ? "Kỹ năng" : "Kỹ năng (phân cách dấu phẩy)"}
-        name="skills"
-        required={!editing}
-        defaultValue={job ? list(job.skills).join(", ") : undefined}
+        label="Phòng ban"
+        name="department"
+        defaultValue={job?.department}
       />
+      <Field label="Cấp độ" name="level" defaultValue={job?.level} />
+      <TokenInput label="Kỹ năng" name="skills" initialValues={list(job?.skills)} onValueChange={onSkillsChange} />
       <Field
         label="Chỉ tiêu tuyển dụng"
         name="headcount"
@@ -25,12 +30,13 @@ export function JobFields({ job }: { job?: Row }) {
         defaultValue={job?.headcount}
       />
       <Field
-        label={editing ? "Hạn tuyển mới (bỏ trống để giữ nguyên)" : "Hạn tuyển"}
+        label="Hạn tuyển"
         name="deadline"
         type="datetime-local"
+        defaultValue={localDeadline}
         required={false}
       />
-      <div className="grid gap-[0.3rem] text-sm font-[650]">
+      <div className="col-span-full grid gap-[0.3rem] text-sm font-[650]">
         <label htmlFor={descriptionId}>JD</label>
         <Textarea
           id={descriptionId}

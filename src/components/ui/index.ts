@@ -23,3 +23,5 @@ export * from "./navigation";
 export * from "./overlays";
 export * from "./extended";
 export * from "./browser-utils";
+
+export { FieldLabel } from "./FieldLabel";

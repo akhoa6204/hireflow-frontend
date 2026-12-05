@@ -1,3 +1,4 @@
+import { FieldLabel } from "./FieldLabel";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 export function Input(props: ComponentPropsWithoutRef<"input">) {
@@ -45,7 +46,7 @@ export function Checkbox(
   );
 }
 
-type LabelProps = { label: ReactNode };
+type LabelProps = { label: ReactNode; hint?: string };
 type InputProps = Omit<ComponentPropsWithoutRef<"input">, "onChange"> &
   LabelProps & {
     onChange?: (value: string) => void;
@@ -53,6 +54,7 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">, "onChange"> &
 
 export function Field({
   label,
+  hint,
   type = "text",
   required = true,
   onChange,
@@ -60,7 +62,7 @@ export function Field({
 }: InputProps) {
   return (
     <label className="flex flex-col gap-[0.3rem] text-[0.875rem] font-[650] [&:has(input[type=checkbox])]:flex-row [&:has(input[type=checkbox])]:items-center">
-      {label}
+      <FieldLabel hint={hint}>{label}</FieldLabel>
       <Input
         {...props}
         type={type}
@@ -84,6 +86,7 @@ type SelectProps = Omit<
 
 export function Select({
   label,
+  hint,
   options,
   required = true,
   onChange,
@@ -91,7 +94,7 @@ export function Select({
 }: SelectProps) {
   return (
     <label className="flex flex-col gap-[0.3rem] text-[0.875rem] font-[650] [&:has(input[type=checkbox])]:flex-row [&:has(input[type=checkbox])]:items-center">
-      {label}
+      <FieldLabel hint={hint}>{label}</FieldLabel>
       <select
         {...props}
         required={required}

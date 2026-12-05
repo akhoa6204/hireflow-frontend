@@ -1,26 +1,22 @@
 import { useJobList } from "./useJobList";
 import { displayLabel } from "../../lib/labels";
-import { fmt, list, split, iso, form, opt } from "../../lib/format";
+import { fmt, list, opt } from "../../lib/format";
 import {
   Button,
-  Data, Field,
+  Data,
+  Field,
   Head,
   Panel,
   Pill,
   Select,
   DataTable,
-  Pagination
+  Pagination,
 } from "../../components/ui";
 import { Link } from "react-router-dom";
-import { api } from "../../services/http";
-import { JobFields } from "./JobFields";
 export function Jobs() {
   const {
     navigate,
     u,
-    a,
-    show,
-    S,
     search,
     setSearch,
     status,
@@ -42,31 +38,10 @@ export function Jobs() {
         sub="Quản lý nhu cầu tuyển dụng"
       >
         {u.role === "HR_LEAD" && (
-          <Button onClick={() => S(!show)}>+ Tạo vị trí</Button>
+          <Button onClick={() => navigate("/jobs/new")}>+ Tạo vị trí</Button>
         )}
       </Head>
 
-      {show && (
-        <Panel title="Tạo vị trí tuyển dụng">
-          <form
-            className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] items-end"
-            onSubmit={(e) => {
-              const b = form(e);
-              void a.run(() =>
-                api("/jobs", "POST", {
-                  ...b,
-                  headcount: +b.headcount,
-                  skills: split(b.skills),
-                  deadline: b.deadline ? iso(b.deadline) : undefined,
-                }),
-              );
-            }}
-          >
-            <JobFields />
-            <Button disabled={a.busy}>Tạo bản nháp</Button>
-          </form>
-        </Panel>
-      )}
       <Panel title="Danh sách vị trí tuyển dụng">
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
           <Field
@@ -84,9 +59,10 @@ export function Jobs() {
             label="Trạng thái"
             required={false}
             value={status}
-            options={["DRAFT", "OPEN", "ON_HOLD", "CLOSED", "ARCHIVED"].map(
-              (value) => [value, displayLabel(value)],
-            )}
+            options={["DRAFT", "OPEN", "ON_HOLD", "CLOSED"].map((value) => [
+              value,
+              displayLabel(value),
+            ])}
             onChange={(value) => {
               setStatus(value);
               setPage(1);
