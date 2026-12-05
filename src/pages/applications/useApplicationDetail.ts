@@ -185,16 +185,21 @@ export function useApplicationDetail() {
     });
   }
 
-  const [pipelineDraft, setPipelineDraft] = useState({ key: "", value: "" });
+  const [pipelineDraft, setPipelineDraft] = useState({ key: "", value: "", note: "" });
   const pipelineKey = application ? application.id + application.status : "";
   const target = pipelineDraft.key === pipelineKey ? pipelineDraft.value : "";
+  const transitionNote = target ? pipelineDraft.note : "";
   const options = (pipelineActions[application?.status] ?? []).filter(
     (value) => value !== "HIRED" || u.role === "HR_LEAD",
   );
   const isProposal = target === "OFFER";
 
   function setTarget(value: string) {
-    setPipelineDraft({ key: pipelineKey, value });
+    setPipelineDraft({ key: pipelineKey, value, note: value ? transitionNote : "" });
+  }
+
+  function setTransitionNote(note: string) {
+    setPipelineDraft({ key: pipelineKey, value: target, note });
   }
 
   const dirty = profileChanged || Boolean(ownerDraft || target);
@@ -221,11 +226,13 @@ export function useApplicationDetail() {
           setProfileDraft({});
         }
         if (target) {
+          const reason = transitionNote.trim() || undefined;
           await (isProposal
             ? api(`/applications/${id}/proposals`, "POST", {
                 proposedStatus: target,
+                reason,
               })
-            : api(`/applications/${id}/transition`, "POST", { to: target }));
+            : api(`/applications/${id}/transition`, "POST", { to: target, reason }));
           setTarget("");
         }
         if (ownerDraft) {
@@ -241,7 +248,7 @@ export function useApplicationDetail() {
     });
   }
 
-  const pipeline = { target, setTarget, options, isProposal };
+  const pipeline = { target, setTarget, options, isProposal, transitionNote, setTransitionNote };
 
   function getPermissions(r: Row) {
     const isLead = u.role === "HR_LEAD";
