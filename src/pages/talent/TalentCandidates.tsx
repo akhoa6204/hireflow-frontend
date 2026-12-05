@@ -1,26 +1,33 @@
+import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
+import { TokenInput } from "../../components/TokenInput";
 import { fmt, list } from "../../lib/format";
 import {
   Button,
   Checkbox,
   Data,
-  DataTable, Field, Pagination,
+  DataTable,
+  Field,
+  Pagination,
   Panel,
-  Select
+  Select,
 } from "../../components/ui";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import type { useTalent } from "./useTalent";
 
-export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent> }) {
+export function TalentCandidates({
+  model,
+}: {
+  model: ReturnType<typeof useTalent>;
+}) {
+  const navigate = useNavigate();
   const {
     q,
     filterJobOptions,
-    canRevoke,
     applyFilters,
     page,
     pages,
     setPage,
-    setReinvite,
     setPendingRevokeId,
   } = model;
 
@@ -36,11 +43,11 @@ export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent
           required={false}
           options={filterJobOptions}
         />
-        <Field
-          label="Kỹ năng (phân tách bằng dấu phẩy)"
+        <TokenInput
+          label="Kỹ năng"
           name="skills"
+          initialValues={[]}
           maxLength={200}
-          required={false}
         />
         <Field label="Cấp độ" name="level" maxLength={80} required={false} />
         <label className="flex items-center gap-2">
@@ -52,6 +59,10 @@ export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent
         {(v) => (
           <DataTable
             rows={list(v.data)}
+            onRowClick={(row) => {
+              if (row.application?.id)
+                navigate(`/applications/${row.application.id}`);
+            }}
             columns={[
               [
                 "Ứng viên",
@@ -68,31 +79,20 @@ export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent
               ["Kỹ năng", (r) => list(r.application?.skills).join(", ")],
               ["Hết hạn", (r) => fmt(r.expiresAt)],
               [
-                "Action",
-                (r) => (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={() =>
-                        setReinvite({
-                          id: r.id,
-                          jobId: r.application?.job?.id,
-                        })
-                      }
-                    >
-                      Ghi nhận tái ứng tuyển
-                    </Button>
-                    {canRevoke ? (
-                      <Button
-                        variant="danger"
-                        type="button"
-                        onClick={() => setPendingRevokeId(r.id)}
-                      >
-                        Revoke
-                      </Button>
-                    ) : null}
-                  </div>
+                "Thao tác",
+                (row) => (
+                  <button
+                    type="button"
+                    title="Gỡ khỏi danh sách tiềm năng"
+                    aria-label="Gỡ khỏi danh sách tiềm năng"
+                    className="inline-grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-accent"
+                    onClick={() => {
+                      if (typeof row.id === "string")
+                        setPendingRevokeId(row.id);
+                    }}
+                  >
+                    <WorkspaceIcon name="close" />
+                  </button>
                 ),
               ],
             ]}

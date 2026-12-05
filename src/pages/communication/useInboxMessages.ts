@@ -1,3 +1,4 @@
+import { templateNeedsInterview } from "../../lib/email-template";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAction, useData, usePagedData } from "../../hooks/useRequests";
@@ -28,7 +29,10 @@ export function useInboxMessages() {
     Boolean(selectedId),
     30_000,
   );
-  const application = useData(`/applications/${reply?.applicationId ?? ""}`, Boolean(reply));
+  const application = useData(
+    `/applications/${reply?.applicationId ?? ""}`,
+    Boolean(reply),
+  );
   const templates = useData("/templates", Boolean(reply));
   const actor = useCurrentUser();
   const action = useAction();
@@ -40,30 +44,25 @@ export function useInboxMessages() {
   const selectedTemplate = list(templates.data).find(
     (item) => item.id === templateId,
   );
-  const needsInterview =
-    /\{\{(?:interviewTime|interviewLocation|meetingLink)\}\}/.test(
-      `${selectedTemplate?.subject ?? ""}\n${selectedTemplate?.body ?? ""}`,
-    );
+  const needsInterview = templateNeedsInterview(selectedTemplate);
 
   function sendReply(event: FormEvent<HTMLFormElement>) {
     form(event);
     const record = application.data;
-    if (!reply || !record) return;
+    if (!reply || !record || action.busy || (needsInterview && !interviewId))
+      return;
     void action.run(async () => {
-      const result = await api(
-        `/applications/${record.id}/emails`,
-        "POST",
-        {
-          subject: `Re: ${String(reply.subject ?? "")
-              .replace(/^Re:\s*/i, "")
-              .replace(/[\r\n]/g, "")
-              .slice(0, 290) || "HireFlow"
-            }`,
-          body,
-          replyToMessageId: reply.id,
-          idempotencyKey: key,
-        },
-      );
+      const result = await api(`/applications/${record.id}/emails`, "POST", {
+        subject: `Re: ${
+          String(reply.subject ?? "")
+            .replace(/^Re:\s*/i, "")
+            .replace(/[\r\n]/g, "")
+            .slice(0, 290) || "HireFlow"
+        }`,
+        body,
+        replyToMessageId: reply.id,
+        idempotencyKey: key,
+      });
       if (result.status !== "SUCCEEDED") {
         setUncertain(true);
         throw new Error(
@@ -74,31 +73,32 @@ export function useInboxMessages() {
     });
   }
 
-  function fillTemplate() {
+  function applyTemplate(nextTemplateId: string, nextInterviewId: string) {
     const record = application.data;
-    if (!record) return;
-    if (
-      body.trim() &&
-      !confirm(
-        "Thay nội dung đang soạn bằng mẫu đã chọn?",
-      )
-    )
+    if (!record || action.busy) return;
+    const template = list(templates.data).find(
+      (item) => item.id === nextTemplateId,
+    );
+    const requiresSchedule = templateNeedsInterview(template);
+    const ready = template && (!requiresSchedule || nextInterviewId);
+    if (!ready) {
+      setTemplateId(nextTemplateId);
+      setInterviewId(nextInterviewId);
       return;
+    }
+
     void action.run(async () => {
-      const draft = await api(
-        `/templates/${templateId}/preview`,
-        "POST",
-        {
-          applicationId: record.id,
-          ...(needsInterview ? { interviewId } : {}),
-        },
-      );
+      const draft = await api(`/templates/${nextTemplateId}/preview`, "POST", {
+        applicationId: record.id,
+        ...(requiresSchedule ? { interviewId: nextInterviewId } : {}),
+      });
+      setTemplateId(nextTemplateId);
+      setInterviewId(nextInterviewId);
       setBody(draft.body);
     });
   }
 
   function openReply(message: Row) {
-
     setKey(crypto.randomUUID());
     setUncertain(false);
     setTemplateId("");
@@ -118,14 +118,36 @@ export function useInboxMessages() {
 
   const interviewOptions = list(application.data?.interviews)
     .filter((interview) => interview.status === "SCHEDULED")
-    .map((interview): [string, string] => [interview.id, fmt(interview.startAt)]);
+    .map((interview): [string, string] => [
+      interview.id,
+      fmt(interview.startAt),
+    ]);
 
   return {
-    messages, selectedId, setSelectedId, page, pages, changePage, detail,
-    reply, openReply, closeReply, action, application, templates, body, setBody,
-    templateId, setTemplateId, interviewId, setInterviewId, needsInterview, interviewOptions,
-    canFillTemplate: !action.busy && (!needsInterview || interviewOptions.some(([id]) => id === interviewId)),
-    canReply: actor.role === "HR_LEAD" || application.data?.ownerId === actor.id,
-    uncertain, sendReply, fillTemplate,
+    messages,
+    selectedId,
+    setSelectedId,
+    page,
+    pages,
+    changePage,
+    detail,
+    reply,
+    openReply,
+    closeReply,
+    action,
+    application,
+    templates,
+    body,
+    setBody,
+    templateId,
+    interviewId,
+    needsInterview,
+    interviewOptions,
+    setTemplateId: (value: string) => applyTemplate(value, ""),
+    setInterviewId: (value: string) => applyTemplate(templateId, value),
+    canReply:
+      actor.role === "HR_LEAD" || application.data?.ownerId === actor.id,
+    uncertain,
+    sendReply,
   };
 }

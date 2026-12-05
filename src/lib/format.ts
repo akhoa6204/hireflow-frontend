@@ -14,6 +14,25 @@ export const split = (s = "") =>
     .map((x) => x.trim())
     .filter(Boolean);
 
+export function splitEmails(value = "") {
+  const emails = [
+    ...new Set(
+      value
+        .split(/[,;\s]+/)
+        .map((part) => part.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ];
+  const invalid = emails.find(
+    (address) => !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(address),
+  );
+  if (invalid)
+    throw new Error(`Email người phỏng vấn không hợp lệ: ${invalid}`);
+  if (!emails.length)
+    throw new Error("Nhập ít nhất một email người phỏng vấn.");
+  return emails;
+}
+
 export const iso = (s: string) => new Date(s).toISOString();
 
 export const statuses = [

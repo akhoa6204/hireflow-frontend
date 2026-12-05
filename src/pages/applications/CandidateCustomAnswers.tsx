@@ -1,16 +1,12 @@
-import {
-  Panel
-} from "../../components/ui";
-
-export function CandidateCustomAnswers({ answers }: {
+export function CandidateCustomAnswers({
+  answers,
+}: {
   answers: ReadonlyMap<string, { label: string; values: string[] }>;
 }) {
   return (
-    <Panel title="Câu trả lời bổ sung">
-      <p className="text-sm text-muted">
-        Câu trả lời gần nhất theo từng trường.
-      </p>
-      <dl className="grid gap-3 sm:grid-cols-2">
+    <section className="mt-5 border-t border-line pt-4">
+      <h3 className="m-0 text-sm font-semibold">Câu trả lời bổ sung</h3>
+      <dl className="mb-0 mt-3 grid gap-3 sm:grid-cols-2">
         {[...answers].map(([key, answer]) => (
           <div key={key}>
             <dt className="font-semibold">{answer.label}</dt>
@@ -20,6 +16,6 @@ export function CandidateCustomAnswers({ answers }: {
           </div>
         ))}
       </dl>
-    </Panel>
+    </section>
   );
 }

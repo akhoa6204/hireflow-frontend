@@ -1,15 +1,10 @@
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { usePagedData } from "../../hooks/useRequests";
 import { statuses } from "../../lib/format";
-import { useState } from "react";
-import {
-  useSearchParams,
-  useNavigate
-} from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
 export function useApplicationList() {
   const user = useCurrentUser();
-  const [creating, setCreating] = useState(false);
   const [params, setParams] = useSearchParams();
   const requestedStage = params.get("stage") ?? "";
   const status = statuses.includes(requestedStage) ? requestedStage : "";
@@ -38,8 +33,6 @@ export function useApplicationList() {
 
   return {
     user,
-    creating,
-    setCreating,
     status,
     mine,
     navigate,

@@ -21,6 +21,7 @@ const paths: Record<string, string> = {
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6",
   undo: "M9 5 4 10l5 5m-5-5h10a5 5 0 0 1 0 10h-3",
   close: "m6 6 12 12M18 6 6 18",
+  more: "M5 12h.5m6.25 0h.5m6.25 0h.5",
   menu: "M4 5h16v14H4zM9 5v14",
   logout: "M10 4H4v16h6m4-13 5 5-5 5m-5-5h10",
 };

@@ -1,3 +1,5 @@
+import { useId, useState, type ReactNode } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { useApplicationDetail } from "./useApplicationDetail";
 import { CandidateHistory } from "./CandidateHistory";
 import { CandidateInterviewForm } from "./CandidateInterviewForm";
@@ -8,48 +10,357 @@ import { CandidateIntakeSources } from "./CandidateIntakeSources";
 import { CandidateInterviewFeedback } from "./CandidateInterviewFeedback";
 import { CandidateProfile } from "./CandidateProfile";
 import { ApplicationEmail } from "./ApplicationEmail";
+import { CandidateHeader } from "./CandidateHeader";
+import { ManualApplication } from "./manual-application";
+import { stageLabels } from "./stages";
+import { api } from "../../services/http";
 import { list } from "../../lib/format";
-import {
-  Data, Head,
-  Pill
-} from "../../components/ui";
-export function ApplicationDetail() {
-  const { q, a, mode, setMode, saveProfile, transferOwner, reviewProposal, scheduleInterview, getPermissions, email, pipeline } = useApplicationDetail();
-  return (
-    <>
+import { Button, Data, Dialog, Textarea } from "../../components/ui";
+import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
+import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
 
-      <Data q={q}>
-        {(r) => {
-          const { isLead, edit, transferOptions, hasPipelineActions, latestAnswers } = getPermissions(r);
-          return (
-            <>
-              <Head
-                title={r.candidate?.fullName}
-                sub={`${r.job?.title} · ${r.candidate?.normalizedEmail}`}
+function HeaderButton({
+  label,
+  icon,
+  disabled,
+  expanded,
+  onClick,
+}: {
+  label: string;
+  icon: string;
+  disabled?: boolean;
+  expanded?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-expanded={expanded}
+      disabled={disabled}
+      className="inline-grid size-9 cursor-pointer place-items-center rounded-md border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+      onClick={onClick}
+    >
+      <WorkspaceIcon name={icon} />
+    </button>
+  );
+}
+
+function CandidateEditor() {
+  const navigate = useNavigate();
+  const model = useApplicationDetail();
+  const {
+    q,
+    a,
+    mode,
+    setMode,
+    reviewProposal,
+    scheduleInterview,
+    getPermissions,
+    email,
+    pipeline,
+  } = model;
+  const [dialog, setDialog] = useState<
+    "email" | "interview" | "note" | "removeTalent" | "exit"
+  >();
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const noteFormId = useId();
+  const [note, setNote] = useState("");
+  const closeDialog = () => {
+    if (!a.busy) setDialog(undefined);
+  };
+
+  return (
+    <Data q={q}>
+      {(r) => {
+        const {
+          isLead,
+          edit,
+          transferOptions,
+          latestAnswers,
+          showRecruitmentActions,
+        } = getPermissions(r);
+        const inTalentPool =
+          r.talent &&
+          !r.talent.revokedAt &&
+          new Date(r.talent.expiresAt).getTime() > Date.now();
+        const canContactTalent = r.status === "REJECTED" && inTalentPool;
+        const candidateActions = [
+          ...(edit && r.status === "INTERVIEW"
+            ? [{ label: "Đặt lịch phỏng vấn", dialog: "interview" as const }]
+            : []),
+          { label: "Tạo email", dialog: "email" as const },
+          ...(edit ? [{ label: "Thêm ghi chú", dialog: "note" as const }] : []),
+          ...(edit && r.status === "REJECTED" && !inTalentPool
+            ? [
+                {
+                  label: "Lưu vào danh sách tiềm năng",
+                  dialog: "talent" as const,
+                },
+              ]
+            : []),
+          ...(canContactTalent
+            ? [
+                {
+                  label: "Gỡ khỏi danh sách tiềm năng",
+                  dialog: "removeTalent" as const,
+                },
+              ]
+            : []),
+        ];
+        const actions: ReactNode = (
+          <>
+            {edit && model.dirty && (
+              <HeaderButton
+                label="Lưu thay đổi"
+                icon="save"
+                disabled={a.busy}
+                onClick={model.saveChanges}
+              />
+            )}
+            {model.groupId && !model.dirty && (
+              <HeaderButton
+                label="Thêm hồ sơ mới"
+                icon="add"
+                disabled={a.busy}
+                onClick={() => navigate("/applications/new")}
+              />
+            )}
+            <HeaderButton
+              label="Thoát về danh sách ứng viên"
+              icon="logout"
+              disabled={a.busy}
+              onClick={() =>
+                model.dirty ? setDialog("exit") : navigate("/applications")
+              }
+            />
+            {(edit || canContactTalent) && (
+              <div
+                className="relative"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget))
+                    setActionsOpen(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape" || !actionsOpen) return;
+                  event.stopPropagation();
+                  setActionsOpen(false);
+                  event.currentTarget.querySelector("button")?.focus();
+                }}
               >
-                <Pill v={r.status} />
-              </Head>
-              <CandidateProfile r={r} edit={edit} busy={a.busy} saveProfile={saveProfile} />
-              <CandidateInterviewFeedback interviews={list(r.interviews)} />
-              <CandidateIntakeSources intakes={list(r.intakes)} />
+                <HeaderButton
+                  label="Thao tác ứng viên"
+                  icon="more"
+                  disabled={a.busy}
+                  expanded={actionsOpen}
+                  onClick={() => setActionsOpen((open) => !open)}
+                />
+                {actionsOpen && (
+                  <div className="absolute start-0 top-full z-10 mt-1 w-56 rounded-lg border border-line bg-surface p-1 shadow-lg">
+                    {candidateActions.map(({ label, dialog }) => (
+                      <button
+                        key={dialog}
+                        type="button"
+                        className="block w-full rounded border-0 bg-transparent px-3 py-2 text-left text-sm text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+                        onClick={() => {
+                          if (dialog === "note") setNote("");
+                          setActionsOpen(false);
+                          if (dialog === "talent") {
+                            void a.run(() =>
+                              api(
+                                `/applications/${r.id}/talent-pool`,
+                                "POST",
+                                {},
+                              ),
+                            );
+                            return;
+                          }
+                          setDialog(dialog);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {r.status === "REJECTED" && inTalentPool && (
+              <span className="rounded-full bg-accent-soft px-2 py-1 text-xs font-medium text-accent">
+                Tiềm năng
+              </span>
+            )}
+          </>
+        );
+
+        return (
+          <>
+            <CandidateHeader
+              application={r}
+              available={edit ? pipeline.options : []}
+              target={pipeline.target}
+              actions={actions}
+              onSelect={(stage) => {
+                if (!a.busy)
+                  pipeline.setTarget(stage === pipeline.target ? "" : stage);
+              }}
+            />
+            {pipeline.target && (
+              <p
+                className="mb-4 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted"
+                role="status"
+              >
+                {pipeline.isProposal ? (
+                  "Sẽ gửi đề nghị tuyển dụng để trưởng nhóm duyệt khi lưu."
+                ) : (
+                  <>
+                    Sẽ chuyển sang{" "}
+                    <strong>{stageLabels[pipeline.target]}</strong> khi lưu.
+                  </>
+                )}
+              </p>
+            )}
+            <CandidateProfile
+              r={r}
+              edit={edit}
+              busy={a.busy}
+              profile={model.profile}
+              onChange={model.updateProfile}
+            >
               {latestAnswers.size > 0 && (
                 <CandidateCustomAnswers answers={latestAnswers} />
               )}
-              {edit && (hasPipelineActions || transferOptions.length > 0) && (
-                <CandidatePipeline pipeline={pipeline} transferOptions={transferOptions} busy={a.busy} transferOwner={transferOwner} />
+            </CandidateProfile>
+            <CandidatePipeline
+              transferOptions={transferOptions}
+              owner={model.ownerDraft}
+              onOwnerChange={model.setOwnerDraft}
+              busy={a.busy}
+            >
+              {showRecruitmentActions && (
+                <CandidateProposals
+                  proposals={list(r.proposals)}
+                  applicationStatus={r.status}
+                  isLead={isLead}
+                  busy={a.busy}
+                  reviewProposal={reviewProposal}
+                />
               )}
-              <CandidateProposals proposals={list(r.proposals)} isLead={isLead} busy={a.busy} reviewProposal={reviewProposal} />
-              {edit && r.status === "INTERVIEW" && (
-                <CandidateInterviewForm mode={mode} setMode={setMode} busy={a.busy} scheduleInterview={scheduleInterview} />
-              )}
-              {edit && (
-                <ApplicationEmail email={email} interviews={list(r.interviews)} busy={a.busy} />
-              )}
-              <CandidateHistory entries={list(r.histories)} />
-            </>
-          );
-        }}
-      </Data>
-    </>
+              <CandidateHistory
+                entries={list(r.histories)}
+                separated={showRecruitmentActions}
+              />
+            </CandidatePipeline>
+            <CandidateInterviewFeedback interviews={list(r.interviews)} />
+            <CandidateIntakeSources intakes={list(r.intakes)} />
+
+            {dialog === "interview" && edit && r.status === "INTERVIEW" && (
+              <CandidateInterviewForm
+                mode={mode}
+                setMode={setMode}
+                busy={a.busy}
+                onClose={closeDialog}
+                templates={list(email.templates.data)}
+                scheduleInterview={async (event) => {
+                  if (await scheduleInterview(event)) setDialog(undefined);
+                }}
+              />
+            )}
+            {dialog === "email" && (edit || canContactTalent) && (
+              <ApplicationEmail
+                email={email}
+                busy={a.busy}
+                onClose={closeDialog}
+              />
+            )}
+            {dialog === "note" && edit && (
+              <Dialog
+                open
+                title="Thêm ghi chú"
+                onClose={closeDialog}
+                actions={
+                  <>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={a.busy}
+                      onClick={closeDialog}
+                    >
+                      Đóng
+                    </Button>
+                    <Button
+                      type="submit"
+                      form={noteFormId}
+                      disabled={a.busy || !note.trim()}
+                    >
+                      Lưu ghi chú
+                    </Button>
+                  </>
+                }
+              >
+                <form
+                  id={noteFormId}
+                  className="grid gap-3"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    if (await model.addNote(note)) setDialog(undefined);
+                  }}
+                >
+                  <label className="grid gap-1 text-sm font-semibold">
+                    Ghi chú cho giai đoạn {stageLabels[r.status]}
+                    <Textarea
+                      value={note}
+                      onChange={(event) => setNote(event.target.value)}
+                      autoFocus
+                      required
+                      maxLength={2000}
+                      rows={4}
+                    />
+                  </label>
+                </form>
+              </Dialog>
+            )}
+            {dialog === "removeTalent" && canContactTalent && (
+              <ConfirmActionDialog
+                open
+                title="Gỡ khỏi danh sách tiềm năng?"
+                confirmLabel="Gỡ khỏi danh sách"
+                danger
+                autoFocusCancel
+                busy={a.busy}
+                onClose={closeDialog}
+                onConfirm={async () => {
+                  if (a.busy) return;
+                  const removed = await a.run(() =>
+                    api(`/talent-pool/${r.talent.id}/revoke`, "POST"),
+                  );
+                  if (removed) setDialog(undefined);
+                }}
+              >
+                Hồ sơ ứng tuyển vẫn có thể xem trong danh sách ứng viên.
+              </ConfirmActionDialog>
+            )}
+            <ConfirmActionDialog
+              open={dialog === "exit"}
+              title="Bỏ thay đổi chưa lưu?"
+              confirmLabel="Bỏ thay đổi và thoát"
+              danger
+              autoFocusCancel
+              onClose={closeDialog}
+              onConfirm={() => navigate("/applications")}
+            >
+              Các chỉnh sửa chưa lưu sẽ bị mất khi bạn quay về danh sách ứng
+              viên.
+            </ConfirmActionDialog>
+          </>
+        );
+      }}
+    </Data>
   );
+}
+
+export function ApplicationDetail() {
+  const { id } = useParams();
+  return id === "new" ? <ManualApplication /> : <CandidateEditor key={id} />;
 }

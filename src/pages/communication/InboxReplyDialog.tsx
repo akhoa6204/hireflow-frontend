@@ -1,15 +1,15 @@
+import { useId } from "react";
 import { Link } from "react-router-dom";
-import {
-  Button,
-  Data,
-  Dialog,
-  Select
-} from "../../components/ui";
+import { Button, Data, Dialog, Select } from "../../components/ui";
 import { list, opt } from "../../lib/format";
 
 import type { useInboxMessages } from "./useInboxMessages";
 
-export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxMessages> }) {
+export function InboxReplyDialog({
+  model,
+}: {
+  model: ReturnType<typeof useInboxMessages>;
+}) {
   const {
     reply,
     action,
@@ -23,14 +23,13 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
     setInterviewId,
     needsInterview,
     interviewOptions,
-    canFillTemplate,
     canReply,
     uncertain,
     sendReply,
-    fillTemplate,
     closeReply,
   } = model;
 
+  const formId = useId();
   return (
     <Dialog
       open
@@ -39,17 +38,27 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
       }}
       title="Trả lời hội thoại Gmail"
       actions={
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={action.busy}
-          onClick={closeReply}
-        >
-          Đóng
-        </Button>
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={action.busy}
+            onClick={closeReply}
+          >
+            Đóng
+          </Button>
+          {canReply && application.data && (
+            <Button
+              type="submit"
+              form={formId}
+              disabled={action.busy || uncertain}
+            >
+              Gửi email
+            </Button>
+          )}
+        </>
       }
     >
-
       <Data q={application}>
         {(record) =>
           !canReply ? (
@@ -58,10 +67,7 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
               gửi.
             </p>
           ) : (
-            <form
-              className="grid gap-3"
-              onSubmit={sendReply}
-            >
+            <form id={formId} className="grid gap-3" onSubmit={sendReply}>
               <p className="m-0">Đến: {record.candidate?.normalizedEmail}</p>
               <p className="m-0 text-sm text-muted">
                 Hội thoại: {reply?.subject}
@@ -71,6 +77,7 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
                   <div className="grid gap-2">
                     <Select
                       label="Mẫu trả lời"
+                      disabled={action.busy}
                       required={false}
                       options={opt(list(items), "name")}
                       value={templateId}
@@ -79,6 +86,7 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
                     {needsInterview && (
                       <Select
                         label="Lịch phỏng vấn"
+                        disabled={action.busy}
                         required={false}
                         value={interviewId}
                         options={interviewOptions}
@@ -99,16 +107,13 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
                           : " và chuyển sang bước Phỏng vấn để đặt lịch."}
                       </p>
                     )}
-                    {templateId && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={!canFillTemplate}
-                        onClick={fillTemplate}
-                      >
-                        Điền mẫu
-                      </Button>
-                    )}
+                    {needsInterview &&
+                      interviewOptions.length > 0 &&
+                      !interviewId && (
+                        <p className="m-0 text-sm text-muted">
+                          Chọn lịch phỏng vấn để tự điền mẫu.
+                        </p>
+                      )}
                   </div>
                 )}
               </Data>
@@ -123,7 +128,6 @@ export function InboxReplyDialog({ model }: { model: ReturnType<typeof useInboxM
                   className="min-h-28 w-full resize-y rounded-md border border-line p-3"
                 />
               </label>
-              <Button disabled={action.busy || uncertain}>Gửi email</Button>
             </form>
           )
         }
