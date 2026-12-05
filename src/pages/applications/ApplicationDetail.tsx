@@ -207,19 +207,21 @@ function CandidateEditor() {
               }}
             />
             {pipeline.target && (
-              <p
-                className="mb-4 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted"
-                role="status"
-              >
-                {pipeline.isProposal ? (
-                  "Sẽ gửi đề nghị tuyển dụng để trưởng nhóm duyệt khi lưu."
-                ) : (
-                  <>
-                    Sẽ chuyển sang{" "}
-                    <strong>{stageLabels[pipeline.target]}</strong> khi lưu.
-                  </>
-                )}
-              </p>
+              <div className="mb-4 grid gap-3 rounded-lg border border-line bg-surface px-4 py-3">
+                <p className="m-0 text-sm text-muted" role="status">
+                  {pipeline.isProposal ? (
+                    "Sẽ gửi đề nghị tuyển dụng để trưởng nhóm duyệt khi lưu."
+                  ) : (
+                    <>Sẽ chuyển sang <strong>{stageLabels[pipeline.target]}</strong> khi lưu.</>
+                  )}
+                </p>
+                <label className="grid gap-1 text-sm font-semibold">
+                  {pipeline.isProposal ? "Ghi chú đề nghị (tùy chọn)" : "Ghi chú chuyển giai đoạn (tùy chọn)"}
+                  <Textarea rows={2} maxLength={2000} disabled={a.busy}
+                    value={pipeline.transitionNote}
+                    onChange={(event) => pipeline.setTransitionNote(event.target.value)} />
+                </label>
+              </div>
             )}
             <CandidateProfile
               r={r}
