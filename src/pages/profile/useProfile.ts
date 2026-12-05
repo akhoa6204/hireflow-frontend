@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import {
@@ -21,6 +21,7 @@ export function useProfile() {
   }, [hash, canConnect]);
   const google = useGoogleConnection(canConnect);
   const connection = useAction();
+  const [revocationUnconfirmed, setRevocationUnconfirmed] = useState(false);
   const profile = useAction();
   const password = useAction();
   const initials = user.fullName
@@ -39,8 +40,12 @@ export function useProfile() {
   }
 
   function disconnectGoogle() {
-    if (confirm("Ngắt kết nối Google sẽ dừng tiếp nhận thư mới. Tiếp tục?"))
-      void connection.run(() => api("/google/disconnect", "POST"));
+    if (!confirm("Ngắt kết nối sẽ dừng đồng bộ Gmail, Google Forms và Google Calendar. Dữ liệu đã nhập vẫn được lưu trong HireFlow. Tiếp tục?"))
+      return;
+    void connection.run(async () => {
+      const result = await api<{ revoked: boolean }>("/google/disconnect", "POST");
+      setRevocationUnconfirmed(!result.revoked);
+    });
   }
 
   function saveProfile(event: FormEvent<HTMLFormElement>) {
@@ -83,6 +88,7 @@ export function useProfile() {
     password,
     connectGoogle,
     disconnectGoogle,
+    revocationUnconfirmed,
     saveProfile,
     changePassword,
     getGoogleState,
