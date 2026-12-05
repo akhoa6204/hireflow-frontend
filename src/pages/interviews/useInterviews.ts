@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { form, iso, split } from "../../lib/format";
+import { form, iso, splitEmails } from "../../lib/format";
 import { api } from "../../services/http";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useData, useAction, usePagedData } from "../../hooks/useRequests";
@@ -60,29 +60,24 @@ export function useInterviews() {
     const values = form(event);
     const interviewId = reschedule.id;
     void a.run(async () => {
-      const result = await api(
-        `/interviews/${interviewId}`,
-        "PATCH",
-        {
-          ...(attendeesOnly
-            ? {
+      const result = await api(`/interviews/${interviewId}`, "PATCH", {
+        ...(attendeesOnly
+          ? {
               attendeesOnly: true,
               startAt: reschedule.startAt,
               endAt: reschedule.endAt,
               mode: reschedule.mode,
               location: reschedule.location ?? undefined,
             }
-            : {
+          : {
               startAt: iso(values.startAt),
               endAt: iso(values.endAt),
-              timezone:
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
               mode: values.mode,
               location: values.location || undefined,
             }),
-          interviewerEmails: split(values.interviewers),
-        },
-      );
+        interviewerEmails: splitEmails(values.interviewers),
+      });
       if (result.status !== "SUCCEEDED")
         throw new Error(
           `Chưa xác nhận được cập nhật lịch. Kiểm tra Google Calendar trước khi thử lại. Mã: ${result.operationId}`,
