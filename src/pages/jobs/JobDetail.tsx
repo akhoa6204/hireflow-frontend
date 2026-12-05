@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
+import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { JobGroupAllocation, type Change } from "./JobGroupAllocation";
 import { JobDescription } from "./JobDescription";
-import { JobFields } from "./JobFields";
+import { initialJobFields, JobFields, type JobFieldValues } from "./JobFields";
 import { useJobDetail } from "./useJobDetail";
 import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
 import { Data, Panel } from "../../components/ui";
@@ -26,7 +27,7 @@ function HeaderAction({
   ...props
 }: {
   label: string;
-  icon: "save" | "add" | "logout";
+  icon: "save" | "add" | "logout" | "trash";
   disabled?: boolean;
   onClick: () => void;
 }) {
@@ -47,26 +48,44 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
   const navigate = useNavigate();
   const fields = useRef<HTMLFormElement>(null);
   const savedId = useRef<string | undefined>(job?.id);
-  const savedValues = useRef<string>();
-  const [changed, setChanged] = useState(false);
+  const [savedValues, setSavedValues] = useState(() => initialJobFields(job));
+  const [values, setValues] = useState(savedValues);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const changed = (Object.keys(values) as (keyof JobFieldValues)[]).some(
+    (key) => values[key] !== savedValues[key],
+  );
+  const changeField = useCallback(
+    (field: keyof JobFieldValues, value: string) => {
+      setValues((current) =>
+        current[field] === value ? current : { ...current, [field]: value },
+      );
+    },
+    [],
+  );
+  const changeSkills = useCallback(
+    (value: string) => changeField("skills", value),
+    [changeField],
+  );
   const [changes, setChanges] = useState<Record<string, Change>>({});
-  const {
-    a,
-    canAllocate,
-    canCreate,
-    own,
-    allocation,
-    transitionJob,
-    duplicateJob,
-  } = model;
+  const { a, canAllocate, canCreate, own, allocation, transitionJob } = model;
   const creating = !job;
   const editable = creating || own;
-  const dirty = creating || changed || Object.keys(changes).length > 0;
+  const canDelete = Boolean(job && own && canCreate && job.status === "DRAFT");
+  const dirty = changed || Object.keys(changes).length > 0;
   const validGroups = Object.values(changes).every(
     ({ kind, groupId, quota }) =>
       kind === "remove" ||
       (groupId && Number.isSafeInteger(Number(quota)) && Number(quota) > 0),
   );
+
+  async function deleteDraft() {
+    if (!canDelete || !job || a.busy) return;
+    const deleted = await a.run(() =>
+      api<{ ok: boolean }>(`/jobs/${job.id}`, "DELETE"),
+    );
+    if (deleted?.ok) navigate("/jobs", { replace: true });
+  }
 
   function save() {
     if (
@@ -75,12 +94,6 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       (editable && !fields.current?.reportValidity())
     )
       return;
-    const values = Object.fromEntries(
-      new FormData(fields.current ?? undefined),
-    ) as Record<string, string>;
-    const originalDeadline = fields.current?.querySelector<HTMLInputElement>(
-      'input[name="deadline"]',
-    )?.defaultValue;
     const payload = {
       title: values.title,
       department: values.department,
@@ -88,7 +101,8 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       description: values.description,
       skills: split(values.skills),
       headcount: Number(values.headcount),
-      ...(values.deadline && (!job || values.deadline !== originalDeadline)
+      ...(values.deadline &&
+      (!savedId.current || values.deadline !== savedValues.deadline)
         ? { deadline: iso(values.deadline) }
         : {}),
     };
@@ -106,10 +120,10 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
         const updateFields = () => api(`/jobs/${id}`, "PATCH", payload);
         const alreadyCreated = Boolean(id);
         const updateFirst =
-          changed && (!job || payload.headcount >= job.headcount);
+          changed &&
+          (!job || payload.headcount >= Number(savedValues.headcount));
         const markFieldsSaved = () => {
-          savedValues.current = JSON.stringify(values);
-          setChanged(false);
+          setSavedValues(values);
         };
         if (!id) {
           const created = await api("/jobs", "POST", payload);
@@ -147,30 +161,9 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       });
   }
 
-  function trackChanges(skills?: string) {
-    const form = fields.current;
-    if (!form || a.busy) return;
-    const values = Object.fromEntries(new FormData(form));
-    const initial = Object.fromEntries(
-      Array.from(form.querySelectorAll("input[name], textarea[name]")).map(
-        (input) => {
-          const field = input as HTMLInputElement | HTMLTextAreaElement;
-          return [field.name, field.defaultValue];
-        },
-      ),
-    );
-    initial.skills = list(job?.skills).join(",");
-    if (skills !== undefined) values.skills = skills;
-    setChanged(
-      JSON.stringify(values) !==
-        (savedValues.current ?? JSON.stringify(initial)),
-    );
-  }
-
   const editor = editable && (
     <form
       ref={fields}
-      onChange={() => trackChanges()}
       onSubmit={(event) => {
         event.preventDefault();
         save();
@@ -180,7 +173,12 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
         disabled={a.busy}
         className="m-0 grid min-w-0 grid-cols-1 items-start md:grid-cols-3 gap-4 border-0 p-0"
       >
-        <JobFields job={job} onSkillsChange={trackChanges} />
+        <JobFields
+          values={values}
+          initialSkills={list(job?.skills)}
+          onChange={changeField}
+          onSkillsChange={changeSkills}
+        />
       </fieldset>
     </form>
   );
@@ -198,7 +196,7 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
                 ? `${job.code} · ${job.department}`
                 : "Nhập thông tin vị trí"}
             </span>
-            {dirty ? (
+            {creating || dirty ? (
               <HeaderAction
                 icon="save"
                 label="Lưu"
@@ -214,16 +212,21 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
                 />
               )
             )}
+            {canDelete && (
+              <HeaderAction
+                icon="trash"
+                label="Xóa bản nháp"
+                disabled={a.busy}
+                onClick={() => setConfirmDelete(true)}
+              />
+            )}
             <HeaderAction
               icon="logout"
               label="Thoát"
               disabled={a.busy}
               onClick={() => {
-                if (
-                  !dirty ||
-                  confirm("Thoát khỏi trang và bỏ thay đổi chưa lưu?")
-                )
-                  navigate("/jobs");
+                if (dirty) setConfirmExit(true);
+                else navigate("/jobs");
               }}
             />
           </div>
@@ -267,15 +270,36 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
           })}
         </ol>
       </header>
-      {job ? (
-        <JobDescription
-          job={job}
-          ownsJob={own}
-          busy={a.busy || dirty}
-          duplicateJob={duplicateJob}
+      <ConfirmActionDialog
+        open={confirmExit}
+        title="Bỏ thay đổi chưa lưu?"
+        confirmLabel="Bỏ thay đổi và thoát"
+        danger
+        autoFocusCancel
+        onClose={() => setConfirmExit(false)}
+        onConfirm={() => navigate("/jobs")}
+      >
+        Các chỉnh sửa chưa lưu sẽ bị mất khi bạn quay về danh sách vị trí.
+      </ConfirmActionDialog>
+      {canDelete && (
+        <ConfirmActionDialog
+          open={confirmDelete}
+          title="Xóa vị trí bản nháp?"
+          confirmLabel="Xóa bản nháp"
+          danger
+          busy={a.busy}
+          autoFocusCancel
+          onClose={() => {
+            if (!a.busy) setConfirmDelete(false);
+          }}
+          onConfirm={() => void deleteDraft()}
         >
-          {editor}
-        </JobDescription>
+          Vị trí <strong>{job?.title}</strong> và các phân bổ nhóm của bản nháp
+          sẽ bị xóa.
+        </ConfirmActionDialog>
+      )}
+      {job ? (
+        <JobDescription job={job}>{editor}</JobDescription>
       ) : (
         <Panel title="Mô tả công việc">{editor}</Panel>
       )}

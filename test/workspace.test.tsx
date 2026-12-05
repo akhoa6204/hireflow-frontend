@@ -3,7 +3,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataTable, Pagination, Select } from "../src/components/ui";
 import { split } from "../src/lib/format";
-import { JobFields } from "../src/pages/jobs/JobFields";
+import { useState } from "react";
+import { initialJobFields, JobFields } from "../src/pages/jobs/JobFields";
 import { ProtectedRoute } from "../src/routes/ProtectedRoute";
 
 const state = vi.hoisted(() => ({ user: null as null | { role: string }, loading: false }));
@@ -57,11 +58,19 @@ it("shows a semantic empty table and changes the requested page", () => {
 
 
 it("submits JD fields using API keys and accepts empty skills", () => {
-  render(
-    <form aria-label="Chỉnh sửa vị trí">
-      <JobFields job={{ title: "Backend Developer", skills: ["TypeScript"], headcount: 5 }} />
-    </form>,
-  );
+  function JobForm() {
+    const [values, setValues] = useState(() => initialJobFields({
+      title: "Backend Developer", skills: ["TypeScript"], headcount: 5,
+    }));
+    return (
+      <form aria-label="Chỉnh sửa vị trí">
+        <JobFields values={values} initialSkills={["TypeScript"]}
+          onChange={(field, value) => setValues((current) => ({ ...current, [field]: value }))}
+          onSkillsChange={() => {}} />
+      </form>
+    );
+  }
+  render(<JobForm />);
   fireEvent.change(screen.getByLabelText("JD"), { target: { value: "JD đã cập nhật" } });
   fireEvent.click(screen.getByRole("button", { name: "Xóa TypeScript" }));
   const fields = new FormData(screen.getByRole("form", { name: "Chỉnh sửa vị trí" }) as HTMLFormElement);
