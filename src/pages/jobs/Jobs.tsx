@@ -131,17 +131,26 @@ export function Jobs() {
                     </span>
                   ),
                 ],
-                ...(u.role === "HR_LEAD" ? [[
-                  "Thao tác",
-                  (row: Row) => row.status === "DRAFT" && row.ownerId === u.id ? (
-                    <button type="button" disabled={deletion.busy}
-                      aria-label={`Xóa bản nháp ${row.code}`} title="Xóa bản nháp"
-                      className="inline-grid size-8 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
-                      onClick={() => setPendingDelete(row)}>
-                      <WorkspaceIcon name="trash" />
-                    </button>
-                  ) : null,
-                ] as [string, (row: Row) => React.ReactNode]] : []),
+                ...(u.role === "HR_LEAD"
+                  ? [
+                      [
+                        "Thao tác",
+                        (row: Row) =>
+                          row.status === "DRAFT" && row.ownerId === u.id ? (
+                            <button
+                              type="button"
+                              disabled={deletion.busy}
+                              aria-label={`Xóa bản nháp ${row.code}`}
+                              title="Xóa bản nháp"
+                              className="inline-grid size-8 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                              onClick={() => setPendingDelete(row)}
+                            >
+                              <WorkspaceIcon name="trash" />
+                            </button>
+                          ) : null,
+                      ] as [string, (row: Row) => React.ReactNode],
+                    ]
+                  : []),
               ]}
             />
           )}
@@ -153,11 +162,23 @@ export function Jobs() {
         )}
       </Panel>
       {pendingDelete && (
-        <ConfirmActionDialog open title="Xóa vị trí bản nháp?"
-          confirmLabel="Xóa bản nháp" danger busy={deletion.busy} autoFocusCancel
-          onClose={() => { if (!deletion.busy) setPendingDelete(null); }}
-          onConfirm={() => void deleteDraft()}>
-          Vị trí <strong>{pendingDelete.title} · {pendingDelete.code}</strong> và các phân bổ nhóm của bản nháp sẽ bị xóa.
+        <ConfirmActionDialog
+          open
+          title="Xóa vị trí bản nháp?"
+          confirmLabel="Xóa bản nháp"
+          danger
+          busy={deletion.busy}
+          autoFocusCancel
+          onClose={() => {
+            if (!deletion.busy) setPendingDelete(null);
+          }}
+          onConfirm={() => void deleteDraft()}
+        >
+          Vị trí{" "}
+          <strong>
+            {pendingDelete.title} · {pendingDelete.code}
+          </strong>{" "}
+          và các phân bổ nhóm của bản nháp sẽ bị xóa.
         </ConfirmActionDialog>
       )}
     </>

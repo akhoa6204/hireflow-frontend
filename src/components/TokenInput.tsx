@@ -14,7 +14,14 @@ const chipColors = [
 
 type Chip = { value: string; color: string };
 
-export function TokenInput({ name, initialValues, label, email = false, maxLength, onValueChange }: {
+export function TokenInput({
+  name,
+  initialValues,
+  label,
+  email = false,
+  maxLength,
+  onValueChange,
+}: {
   name: string;
   initialValues: string[];
   label: string;
@@ -22,9 +29,12 @@ export function TokenInput({ name, initialValues, label, email = false, maxLengt
   maxLength?: number;
   onValueChange?: (value: string) => void;
 }) {
-  const [chips, setChips] = useState<Chip[]>(() => initialValues.map((value, index) => ({
-    value: email ? value.toLowerCase() : value, color: chipColors[index % chipColors.length],
-  })));
+  const [chips, setChips] = useState<Chip[]>(() =>
+    initialValues.map((value, index) => ({
+      value: email ? value.toLowerCase() : value,
+      color: chipColors[index % chipColors.length],
+    })),
+  );
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -37,7 +47,10 @@ export function TokenInput({ name, initialValues, label, email = false, maxLengt
         const token = email ? value.toLowerCase() : value;
         if (!token || seen.has(token)) continue;
         seen.add(token);
-        next.push({ value: token, color: chipColors[Math.floor(Math.random() * chipColors.length)] });
+        next.push({
+          value: token,
+          color: chipColors[Math.floor(Math.random() * chipColors.length)],
+        });
       }
       return next;
     });
@@ -52,7 +65,7 @@ export function TokenInput({ name, initialValues, label, email = false, maxLengt
     const parts = value.split(/\s+/);
     const complete = /\s$/.test(value) ? parts : parts.slice(0, -1);
     addTokens(complete);
-    setDraft(/\s$/.test(value) ? "" : parts.at(-1) ?? "");
+    setDraft(/\s$/.test(value) ? "" : (parts.at(-1) ?? ""));
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -71,34 +84,82 @@ export function TokenInput({ name, initialValues, label, email = false, maxLengt
     }
   }
 
-  const value = [...chips.map((chip) => chip.value), draft].map((part) => part.trim()).filter(Boolean).join(",");
+  const value = [...chips.map((chip) => chip.value), draft]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(",");
   useEffect(() => onValueChange?.(value), [onValueChange, value]);
   useEffect(() => {
-    input.current?.setCustomValidity(maxLength && value.length > maxLength
-      ? `Tổng độ dài tối đa là ${maxLength} ký tự.`
-      : "");
+    input.current?.setCustomValidity(
+      maxLength && value.length > maxLength
+        ? `Tổng độ dài tối đa là ${maxLength} ký tự.`
+        : "",
+    );
   }, [value, maxLength]);
 
-  return <div className={`${email ? "col-span-full" : "min-w-0"} grid gap-1 text-sm font-semibold`}>
-    <label htmlFor={`${name}-entry`}>
-      <FieldLabel hint={`Nhấn dấu cách hoặc Enter để thêm ${email ? "email" : "kỹ năng"}.`}>{label}</FieldLabel>
-    </label>
-    <div className="flex min-h-11 flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1">
-      {chips.map((chip) => <span key={chip.value}
-        className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium ${chip.color}`}>
-        <span className="truncate">{chip.value}</span>
-        <button type="button" aria-label={`Xóa ${chip.value}`} className="inline-grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 text-current hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-current"
-          onClick={() => setChips((current) => current.filter((item) => item.value !== chip.value))}>
-          <svg aria-hidden="true" className="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-            <path d="m4 4 8 8m0-8-8 8" />
-          </svg>
-        </button>
-      </span>)}
-      <input ref={input} id={`${name}-entry`} aria-label={label} type="text" inputMode={email ? "email" : "text"} autoComplete="off" value={draft} onChange={handleChange}
-        onKeyDown={handleKeyDown} onBlur={() => { if (draft.trim()) { addTokens([draft]); setDraft(""); } }}
-        placeholder={email ? "Thêm email" : "Thêm kỹ năng"}
-        className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:outline-accent border-0 bg-transparent p-1 text-sm font-normal outline-none" />
+  return (
+    <div
+      className={`${email ? "col-span-full" : "min-w-0"} grid gap-1 text-sm font-semibold`}
+    >
+      <label htmlFor={`${name}-entry`}>
+        <FieldLabel
+          hint={`Nhấn dấu cách hoặc Enter để thêm ${email ? "email" : "kỹ năng"}.`}
+        >
+          {label}
+        </FieldLabel>
+      </label>
+      <div className="flex min-h-11 flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1">
+        {chips.map((chip) => (
+          <span
+            key={chip.value}
+            className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium ${chip.color}`}
+          >
+            <span className="truncate">{chip.value}</span>
+            <button
+              type="button"
+              aria-label={`Xóa ${chip.value}`}
+              className="inline-grid size-5 shrink-0 cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 text-current hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-current"
+              onClick={() =>
+                setChips((current) =>
+                  current.filter((item) => item.value !== chip.value),
+                )
+              }
+            >
+              <svg
+                aria-hidden="true"
+                className="size-3"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              >
+                <path d="m4 4 8 8m0-8-8 8" />
+              </svg>
+            </button>
+          </span>
+        ))}
+        <input
+          ref={input}
+          id={`${name}-entry`}
+          aria-label={label}
+          type="text"
+          inputMode={email ? "email" : "text"}
+          autoComplete="off"
+          value={draft}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onBlur={() => {
+            if (draft.trim()) {
+              addTokens([draft]);
+              setDraft("");
+            }
+          }}
+          placeholder={email ? "Thêm email" : "Thêm kỹ năng"}
+          className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:outline-accent border-0 bg-transparent p-1 text-sm font-normal outline-none"
+        />
+      </div>
+      <input type="hidden" name={name} value={value} />
     </div>
-    <input type="hidden" name={name} value={value} />
-  </div>;
+  );
 }

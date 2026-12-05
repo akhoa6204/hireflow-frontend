@@ -13,7 +13,9 @@ export function initialJobFields(job?: Row) {
     skills: list(job?.skills).join(","),
     headcount: job?.headcount == null ? "" : String(job.headcount),
     deadline: deadline
-      ? new Date(deadline.getTime() - deadline.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+      ? new Date(deadline.getTime() - deadline.getTimezoneOffset() * 60_000)
+          .toISOString()
+          .slice(0, 16)
       : "",
     description: job?.description ?? "",
   };
@@ -21,7 +23,12 @@ export function initialJobFields(job?: Row) {
 
 export type JobFieldValues = ReturnType<typeof initialJobFields>;
 
-export function JobFields({ values, initialSkills, onChange, onSkillsChange }: {
+export function JobFields({
+  values,
+  initialSkills,
+  onChange,
+  onSkillsChange,
+}: {
   values: JobFieldValues;
   initialSkills: string[];
   onChange: (field: keyof JobFieldValues, value: string) => void;
@@ -31,19 +38,36 @@ export function JobFields({ values, initialSkills, onChange, onSkillsChange }: {
 
   return (
     <>
-      <Field label="Tên vị trí" name="title" value={values.title} onChange={(value) => onChange("title", value)} />
+      <Field
+        label="Tên vị trí"
+        name="title"
+        value={values.title}
+        onChange={(value) => onChange("title", value)}
+      />
       <Field
         label="Phòng ban"
         name="department"
-        value={values.department} onChange={(value) => onChange("department", value)}
+        value={values.department}
+        onChange={(value) => onChange("department", value)}
       />
-      <Field label="Cấp độ" name="level" value={values.level} onChange={(value) => onChange("level", value)} />
-      <TokenInput label="Kỹ năng" name="skills" initialValues={initialSkills} onValueChange={onSkillsChange} />
+      <Field
+        label="Cấp độ"
+        name="level"
+        value={values.level}
+        onChange={(value) => onChange("level", value)}
+      />
+      <TokenInput
+        label="Kỹ năng"
+        name="skills"
+        initialValues={initialSkills}
+        onValueChange={onSkillsChange}
+      />
       <Field
         label="Chỉ tiêu tuyển dụng"
         name="headcount"
         type="number"
-        value={values.headcount} onChange={(value) => onChange("headcount", value)}
+        value={values.headcount}
+        onChange={(value) => onChange("headcount", value)}
       />
       <Field
         label="Hạn tuyển"
