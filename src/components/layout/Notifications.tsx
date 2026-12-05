@@ -4,19 +4,13 @@ import { Button, Data } from "../ui";
 import { useData } from "../../hooks/useRequests";
 import { fmt, list } from "../../lib/format";
 
-const notificationPageSize = 5;
-
 export function Notifications({ userId, onOpen }: { userId: string; onOpen: () => void }) {
   const storageKey = `hireflow:notifications-read:${userId}`;
   const [open, setOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(notificationPageSize);
   const root = useRef<HTMLDivElement>(null);
   const menuId = useId();
   useEffect(() => {
-    if (!open) {
-      setVisibleCount(notificationPageSize);
-      return;
-    }
+    if (!open) return;
     function dismiss(event: PointerEvent) {
       if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
     }
@@ -34,8 +28,6 @@ export function Notifications({ userId, onOpen }: { userId: string; onOpen: () =
   const query = useData("/notifications", true, 30_000);
   const notifications = list(query.data);
   const count = notifications.filter(item => !seen.has(item.id)).length;
-  const hasMore = visibleCount < notifications.length;
-  const showMore = () => setVisibleCount(current => Math.min(current + notificationPageSize, notifications.length));
 
   function markRead(ids: string[]) {
     const next = new Set([...seen, ...ids]);
@@ -77,16 +69,8 @@ export function Notifications({ userId, onOpen }: { userId: string; onOpen: () =
               {count > 0 && <Button type="button" variant="secondary" className="mb-3"
                 onClick={() => markRead(notifications.map(item => item.id))}>Đánh dấu tất cả đã đọc</Button>}
               <ul className="m-0 grid max-h-[calc(100dvh-10rem)] list-none gap-2 overflow-auto overscroll-contain p-0 sm:max-h-[min(34rem,calc(100dvh-10rem))]"
-                tabIndex={0} aria-label="Danh sách thông báo"
-                onScroll={event => {
-                  const list = event.currentTarget;
-                  if (hasMore && list.scrollHeight - list.scrollTop - list.clientHeight <= 24) showMore();
-                }}
-                onWheel={event => {
-                  const list = event.currentTarget;
-                  if (hasMore && event.deltaY > 0 && list.scrollHeight <= list.clientHeight) showMore();
-                }}>
-                {notifications.slice(0, visibleCount).map(item => (
+                tabIndex={0} aria-label="Danh sách thông báo">
+                {notifications.map(item => (
                   <li key={item.id}>
                     <Link to={item.href} onClick={() => { markRead([item.id]); setOpen(false); }}
                       className={`block wrap-break-word rounded-lg border border-line p-3 text-ink no-underline hover:border-accent ${seen.has(item.id) ? "bg-surface" : "bg-accent-soft"}`}>
@@ -96,7 +80,6 @@ export function Notifications({ userId, onOpen }: { userId: string; onOpen: () =
                     </Link>
                   </li>
                 ))}
-                {hasMore && <li><Button type="button" variant="secondary" className="w-full" onClick={showMore}>Xem thêm</Button></li>}
               </ul>
             </> : <p className="text-sm text-muted">Chưa có thông báo.</p>}</Data>
         </section>
