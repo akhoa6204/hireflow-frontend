@@ -28,10 +28,6 @@ export function useJobDetail() {
     }
   }
 
-  function duplicateJob() {
-    void a.run(() => api(`/jobs/${id}/duplicate`, "POST"));
-  }
-
   return {
     id,
     own,
@@ -41,7 +37,6 @@ export function useJobDetail() {
     creating,
     canCreate: u.role === "HR_LEAD",
     transitionJob,
-    duplicateJob,
     allocation: { options, groups },
   };
 }

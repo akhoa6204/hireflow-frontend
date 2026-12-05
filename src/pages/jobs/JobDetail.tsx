@@ -1,3 +1,4 @@
+import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { JobGroupAllocation, type Change } from "./JobGroupAllocation";
@@ -26,7 +27,7 @@ function HeaderAction({
   ...props
 }: {
   label: string;
-  icon: "save" | "add" | "logout";
+  icon: "save" | "add" | "logout" | "trash";
   disabled?: boolean;
   onClick: () => void;
 }) {
@@ -49,6 +50,8 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
   const savedId = useRef<string | undefined>(job?.id);
   const [savedValues, setSavedValues] = useState(() => initialJobFields(job));
   const [values, setValues] = useState(savedValues);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
   const changed = (Object.keys(values) as (keyof JobFieldValues)[]).some(
     (key) => values[key] !== savedValues[key],
   );
@@ -65,23 +68,24 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
     [changeField],
   );
   const [changes, setChanges] = useState<Record<string, Change>>({});
-  const {
-    a,
-    canAllocate,
-    canCreate,
-    own,
-    allocation,
-    transitionJob,
-    duplicateJob,
-  } = model;
+  const { a, canAllocate, canCreate, own, allocation, transitionJob } = model;
   const creating = !job;
   const editable = creating || own;
-  const dirty = creating || changed || Object.keys(changes).length > 0;
+  const canDelete = Boolean(job && own && canCreate && job.status === "DRAFT");
+  const dirty = changed || Object.keys(changes).length > 0;
   const validGroups = Object.values(changes).every(
     ({ kind, groupId, quota }) =>
       kind === "remove" ||
       (groupId && Number.isSafeInteger(Number(quota)) && Number(quota) > 0),
   );
+
+  async function deleteDraft() {
+    if (!canDelete || !job || a.busy) return;
+    const deleted = await a.run(() =>
+      api<{ ok: boolean }>(`/jobs/${job.id}`, "DELETE"),
+    );
+    if (deleted?.ok) navigate("/jobs", { replace: true });
+  }
 
   function save() {
     if (
@@ -192,7 +196,7 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
                 ? `${job.code} · ${job.department}`
                 : "Nhập thông tin vị trí"}
             </span>
-            {dirty ? (
+            {creating || dirty ? (
               <HeaderAction
                 icon="save"
                 label="Lưu"
@@ -208,16 +212,21 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
                 />
               )
             )}
+            {canDelete && (
+              <HeaderAction
+                icon="trash"
+                label="Xóa bản nháp"
+                disabled={a.busy}
+                onClick={() => setConfirmDelete(true)}
+              />
+            )}
             <HeaderAction
               icon="logout"
               label="Thoát"
               disabled={a.busy}
               onClick={() => {
-                if (
-                  !dirty ||
-                  confirm("Thoát khỏi trang và bỏ thay đổi chưa lưu?")
-                )
-                  navigate("/jobs");
+                if (dirty) setConfirmExit(true);
+                else navigate("/jobs");
               }}
             />
           </div>
@@ -261,15 +270,36 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
           })}
         </ol>
       </header>
-      {job ? (
-        <JobDescription
-          job={job}
-          ownsJob={own}
-          busy={a.busy || dirty}
-          duplicateJob={duplicateJob}
+      <ConfirmActionDialog
+        open={confirmExit}
+        title="Bỏ thay đổi chưa lưu?"
+        confirmLabel="Bỏ thay đổi và thoát"
+        danger
+        autoFocusCancel
+        onClose={() => setConfirmExit(false)}
+        onConfirm={() => navigate("/jobs")}
+      >
+        Các chỉnh sửa chưa lưu sẽ bị mất khi bạn quay về danh sách vị trí.
+      </ConfirmActionDialog>
+      {canDelete && (
+        <ConfirmActionDialog
+          open={confirmDelete}
+          title="Xóa vị trí bản nháp?"
+          confirmLabel="Xóa bản nháp"
+          danger
+          busy={a.busy}
+          autoFocusCancel
+          onClose={() => {
+            if (!a.busy) setConfirmDelete(false);
+          }}
+          onConfirm={() => void deleteDraft()}
         >
-          {editor}
-        </JobDescription>
+          Vị trí <strong>{job?.title}</strong> và các phân bổ nhóm của bản nháp
+          sẽ bị xóa.
+        </ConfirmActionDialog>
+      )}
+      {job ? (
+        <JobDescription job={job}>{editor}</JobDescription>
       ) : (
         <Panel title="Mô tả công việc">{editor}</Panel>
       )}

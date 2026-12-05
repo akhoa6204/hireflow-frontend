@@ -247,7 +247,6 @@ export function JobGroupAllocation({
                     <WorkspaceIcon
                       name={undo ? "undo" : row.blank ? "close" : "trash"}
                     />
-                    ``{" "}
                   </button>
                 );
               },
