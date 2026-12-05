@@ -19,6 +19,11 @@ export type Entry = {
   updatedAt: string | null;
   updatedBy: string | null;
 };
-export type Status = Record<Provider, { enabled: boolean; configured: boolean }>;
+export type Status = Record<Provider, { enabled: boolean; configured: boolean }> & {
+  cloudinary: {
+    folderMode?: "dynamic" | "fixed" | null;
+    storageEnvironment?: "development" | "production";
+  };
+};
 
 export type Probe = { ok: boolean; message: string };
