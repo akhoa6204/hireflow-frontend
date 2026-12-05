@@ -16,6 +16,10 @@ const paths: Record<string, string> = {
     "M4 7h7m4 0h5M4 12h3m4 0h9M4 17h11m4 0h1M11 5h4v4h-4zM7 10h4v4H7zM15 15h4v4h-4z",
   "/profile":
     "M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  save: "M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v6h9V3M7 21v-8h10v8",
+  add: "M12 5v14M5 12h14",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6",
+  undo: "M9 5 4 10l5 5m-5-5h10a5 5 0 0 1 0 10h-3",
   close: "m6 6 12 12M18 6 6 18",
   menu: "M4 5h16v14H4zM9 5v14",
   logout: "M10 4H4v16h6m4-13 5 5-5 5m-5-5h10",

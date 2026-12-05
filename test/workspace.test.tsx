@@ -63,7 +63,7 @@ it("submits JD fields using API keys and accepts empty skills", () => {
     </form>,
   );
   fireEvent.change(screen.getByLabelText("JD"), { target: { value: "JD đã cập nhật" } });
-  fireEvent.change(screen.getByLabelText("Kỹ năng"), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Xóa TypeScript" }));
   const fields = new FormData(screen.getByRole("form", { name: "Chỉnh sửa vị trí" }) as HTMLFormElement);
   expect(fields.get("title")).toBe("Backend Developer");
   expect(fields.get("headcount")).toBe("5");
