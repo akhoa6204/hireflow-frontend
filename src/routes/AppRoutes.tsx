@@ -87,6 +87,7 @@ export function AppRoutes() {
     <Suspense fallback={<Progress label="Đang tải trang" />}>
       <Routes>
         <Route element={<PublicRoute />}>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
         </Route>
         <Route element={<PublicRoute allowAuthenticated />}>
@@ -129,7 +130,6 @@ export function AppRoutes() {
             </Route>
           </Route>
         </Route>
-        <Route path="/" element={<LandingPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/data-deletion" element={<DataDeletionPage />} />

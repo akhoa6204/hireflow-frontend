@@ -16,10 +16,12 @@ export function PublicRoute({ allowAuthenticated = false }) {
     );
   const from = location.state?.from;
   const destination =
+    location.pathname === "/login" &&
     typeof from === "string" &&
     from.startsWith("/") &&
     !from.startsWith("//") &&
-    !from.startsWith("/login")
+    !from.startsWith("/login") &&
+    from.split(/[?#]/, 1)[0] !== "/"
       ? from
       : "/dashboard";
   return user ? <Navigate to={destination} replace /> : <Outlet />;
