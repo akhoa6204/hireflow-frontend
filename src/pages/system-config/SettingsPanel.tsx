@@ -1,6 +1,7 @@
 import { Button, Panel } from "../../components/ui";
 import { fmt } from "../../lib/format";
 import { tabs, type Entry, type Group, type Status } from "./settings-model";
+import { EmailLogoField } from "./EmailLogoField";
 import { SettingsField } from "./SettingsField";
 import { useSettingsForm } from "./useSettingsForm";
 
@@ -62,7 +63,13 @@ export function SettingsPanel({
           void save();
         }}
       >
-        {rows.map((row) => (
+        {rows.map((row) => row.key === "COMPANY_EMAIL_LOGO" ? (
+          <EmailLogoField
+            key={row.key}
+            value={String(draft[row.key] ?? row.value ?? "")}
+            onChange={(value) => change(row.key, value)}
+          />
+        ) : (
           <SettingsField
             key={row.key}
             row={row}
