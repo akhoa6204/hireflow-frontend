@@ -1,3 +1,4 @@
+import { HeaderAction } from "../../components/layout/HeaderAction";
 import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -5,7 +6,6 @@ import { JobGroupAllocation, type Change } from "./JobGroupAllocation";
 import { JobDescription } from "./JobDescription";
 import { initialJobFields, JobFields, type JobFieldValues } from "./JobFields";
 import { useJobDetail } from "./useJobDetail";
-import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
 import { Data, Panel } from "../../components/ui";
 import { iso, list, split } from "../../lib/format";
 import { displayLabel } from "../../lib/labels";
@@ -20,29 +20,6 @@ const jobTransitions: Record<string, string[]> = {
   ON_HOLD: ["OPEN", "CLOSED"],
   CLOSED: ["OPEN"],
 };
-
-function HeaderAction({
-  label,
-  icon,
-  ...props
-}: {
-  label: string;
-  icon: "save" | "add" | "logout" | "trash";
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      className="inline-grid size-9 place-items-center rounded-md border border-slate-300 bg-slate-100 p-0 text-slate-800 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-40"
-      {...props}
-    >
-      <WorkspaceIcon name={icon} />
-    </button>
-  );
-}
 
 function JobEditor({ job, model }: { job?: Row; model: Model }) {
   const navigate = useNavigate();
