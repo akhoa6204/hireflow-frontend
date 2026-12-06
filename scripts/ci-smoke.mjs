@@ -71,6 +71,33 @@ try {
   await footer.getByRole("navigation", { name: "Chính sách" }).waitFor();
   await footer.getByRole("heading", { name: "Liên hệ hỗ trợ" }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440);
+  const signedIn = await browser.newPage();
+  await signedIn.route("**/api/v1/**", (route) => {
+    const headers = {
+      "access-control-allow-origin": origin,
+      "access-control-allow-credentials": "true",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
+      "access-control-allow-headers": "authorization, content-type",
+    };
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (path.endsWith("/auth/refresh"))
+      return route.fulfill({ headers, json: { accessToken: "smoke-token" } });
+    if (path.endsWith("/me"))
+      return route.fulfill({
+        headers,
+        json: { id: "smoke-admin", fullName: "Smoke Admin", email: "smoke@example.test", role: "ADMIN", groupId: null, status: "ACTIVE" },
+      });
+    return route.fulfill({ headers, json: [] });
+  });
+  await signedIn.goto(origin);
+  await signedIn.waitForURL("**/dashboard");
+  assert.equal(await signedIn.getByRole("heading", { name: "Quản lý tuyển dụng với HireFlow" }).count(), 0);
+  await signedIn.goto(origin + "/login");
+  await signedIn.waitForURL("**/dashboard");
+  await signedIn.goto(origin + "/privacy");
+  await signedIn.getByRole("heading", { name: "HireFlow Privacy Policy" }).waitFor();
+  await signedIn.close();
   console.log("SPA routing, private routes, mobile 404 and public verification pages passed.");
 } finally {
   await browser?.close();
