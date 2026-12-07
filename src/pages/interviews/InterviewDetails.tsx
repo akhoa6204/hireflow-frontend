@@ -28,7 +28,7 @@ export function InterviewDetails({
       title={`Ứng viên: ${app?.candidate?.fullName ?? "Chưa có tên"}`}
     >
       <p className="text-sm text-muted">
-        {[app?.job?.title, app?.candidate?.normalizedEmail]
+        {[app?.job?.title, app?.jobGroup?.group?.name, app?.candidate?.normalizedEmail]
           .filter(Boolean)
           .join(" · ")}
       </p>
@@ -38,13 +38,16 @@ export function InterviewDetails({
         >
           {interviewStyle(i.status).label}
         </span>
-        <Link
+        {(props.user.role !== "RECRUITER" || app?.ownerId === props.user.id) && <Link
           to={`/applications/${i.applicationId}`}
           className="text-accent-hover underline-offset-[0.2em] not-hover:no-underline focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2"
         >
           Xem hồ sơ ứng viên
-        </Link>
+        </Link>}
       </div>
+      <p className="my-[0.45rem] mx-0 text-sm text-muted">
+        Người phụ trách: {i.coordinator?.fullName ?? i.organizer?.fullName ?? "—"}
+      </p>
       <p className="my-[0.45rem] mx-0">
         {fmt(i.startAt)} – {fmt(i.endAt)} ·{" "}
         {i.mode === "ONLINE" ? "Trực tuyến" : "Tại văn phòng"}
@@ -94,8 +97,8 @@ export function InterviewDetailActions({
   action: a,
   onEdit,
 }: InterviewDetailsProps) {
-  const edit = u.role === "HR_LEAD" || i.application?.ownerId === u.id;
-  const organizer = i.organizerId === u.id;
+  const edit = u.role !== "ADMIN" && (u.role === "HR_LEAD" || i.application?.ownerId === u.id || i.coordinatorId === u.id);
+  const organizer = u.role !== "ADMIN" && i.organizerId === u.id && (u.role === "HR_LEAD" || i.application?.ownerId === u.id);
   return (
     <>
       {i.status === "SCHEDULED" && organizer && i.eventId && (

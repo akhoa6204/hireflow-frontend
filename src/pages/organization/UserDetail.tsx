@@ -18,12 +18,17 @@ function UserEditor() {
   const navigate = useNavigate();
   const formId = useId();
   const [draftName, setDraftName] = useState<string>();
+  const [draftRole, setDraftRole] = useState<string>();
   const [confirmPasswordReset, setConfirmPasswordReset] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const user = model.query.data;
   const name = draftName ?? user?.fullName ?? "";
-  const dirty = draftName !== undefined && draftName !== user?.fullName;
   const isAdmin = model.actor.role === "ADMIN";
+  const canEditRole = isAdmin && Boolean(user) && user.groupId === null &&
+    (user.role === "RECRUITER" || user.role === "HR_LEAD");
+  const role = draftRole ?? user?.role ?? "";
+  const dirty = (draftName !== undefined && draftName !== user?.fullName) ||
+    (canEditRole && role !== user?.role);
   const listPath = isAdmin ? "/users" : "/team";
 
   return (
@@ -90,12 +95,18 @@ function UserEditor() {
             formId={formId}
             name={name}
             onNameChange={setDraftName}
+            role={role}
+            canEditRole={canEditRole}
+            onRoleChange={setDraftRole}
             onSave={async (event) => {
               if (!dirty || model.action.busy) {
                 event.preventDefault();
                 return;
               }
-              if (await model.saveName(event)) setDraftName(undefined);
+              if (await model.saveDetails(event)) {
+                setDraftName(undefined);
+                setDraftRole(undefined);
+              }
             }}
           />
         )}

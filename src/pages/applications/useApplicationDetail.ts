@@ -31,7 +31,7 @@ export function useApplicationDetail() {
     a = useAction(),
     [mode, setMode] = useState("ONLINE");
 
-  const templates = useData("/templates");
+  const templates = useData("/templates", u.role !== "ADMIN");
   const [templateId, setTemplateId] = useState("");
   const [interviewId, setInterviewId] = useState("");
   const [renderedSchedule, setDraftSchedule] = useState<{
@@ -328,5 +328,6 @@ export function useApplicationDetail() {
     saveChanges,
     addNote,
     groupId: u.groupId,
+    readOnly: u.role === "ADMIN",
   };
 }

@@ -16,11 +16,13 @@ const detailPages = [
   {
     path: "/applications",
     fallback: "Hồ sơ ứng viên",
+    newLabel: "Hồ sơ ứng viên mới",
     label: (data: any) => data?.candidate?.fullName,
   },
   {
     path: "/jobs",
     fallback: "Chi tiết công việc",
+    newLabel: "Vị trí tuyển dụng mới",
     label: (data: any) => data?.title,
   },
   {

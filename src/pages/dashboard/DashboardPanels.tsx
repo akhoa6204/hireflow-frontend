@@ -18,7 +18,7 @@ const accountStatuses = [
   ["DEACTIVATED", "Đã vô hiệu hóa"],
 ] as const;
 
-function Metrics({ values }: { values: [string, number][] }) {
+function Metrics({ values }: { values: [string, number | null][] }) {
   return (
     <dl className="my-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
       {values.map(([label, value]) => (
@@ -28,7 +28,7 @@ function Metrics({ values }: { values: [string, number][] }) {
         >
           <dt className="text-sm font-semibold text-muted">{label}</dt>
           <dd className="mt-2 ml-0 text-3xl font-bold tracking-tight tabular-nums text-ink">
-            {value.toLocaleString("vi-VN")}
+            {value?.toLocaleString("vi-VN") ?? "—"}
           </dd>
         </div>
       ))}
@@ -98,14 +98,11 @@ export function RecruitmentDashboard({ model }: {
                 values={
                   recruiter
                     ? [
-                      ...(typeof assigned.data?.meta?.total === "number"
-                        ? [
-                          [
-                            "Việc đang mở được giao",
-                            assigned.data.meta.total,
-                          ] as [string, number],
-                        ]
-                        : []),
+                      [
+                        "Việc đang mở được giao",
+                        typeof assigned.data?.meta?.total === "number"
+                          ? assigned.data.meta.total : null,
+                      ],
                       [
                         "Hồ sơ phụ trách",
                         pipeline.reduce(
@@ -182,14 +179,14 @@ export function RecruitmentDashboard({ model }: {
           );
         }}
       </Data>
-      <Panel title="Phỏng vấn sắp tới">
+      {!recruitment.isPending && <Panel title="Phỏng vấn sắp tới">
         <Data q={interviews}>
           {(data) => {
             const upcoming: Row[] = list(data).filter(
               (row) =>
                 row.status === "SCHEDULED" &&
                 Date.parse(row.startAt) >= Date.now() &&
-                (!recruiter || row.organizerId === user.id),
+                (!recruiter || (row.coordinatorId ?? row.organizerId) === user.id),
             );
             upcoming.sort(
               (left, right) =>
@@ -207,7 +204,7 @@ export function RecruitmentDashboard({ model }: {
             );
           }}
         </Data>
-      </Panel>
+      </Panel>}
     </>
   );
 }

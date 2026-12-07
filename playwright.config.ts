@@ -19,7 +19,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "npm run dev -- --port 5190",
+      command: "npm run dev -- --port 5190 --bypass-lock",
       env: { VITE_API_URL: api },
       url: frontend,
       reuseExistingServer: false,

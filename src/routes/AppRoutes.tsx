@@ -108,7 +108,7 @@ export function AppRoutes() {
               <Route path="/groups" element={<Groups />} />
               <Route path="/groups/:id" element={<GroupDetail />} />
             </Route>
-            <Route element={<ProtectedRoute section={["/users", "/team"]} />}>
+            <Route element={<ProtectedRoute roles={["ADMIN", "HR_LEAD"]} />}>
               <Route path="/users/:id" element={<UserDetail />} />
             </Route>
             <Route element={<ProtectedRoute section="/team" />}>
@@ -123,8 +123,12 @@ export function AppRoutes() {
               <Route path="/applications/:id" element={<ApplicationDetail />} />
               <Route path="/forms" element={<Forms />} />
               <Route path="/forms/:id" element={<FormDetail />} />
-              <Route path="/inbox" element={<Inbox />} />
+            </Route>
+            <Route element={<ProtectedRoute section="/interviews" />}>
               <Route path="/interviews" element={<Interviews />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={["HR_LEAD", "RECRUITER"]} />}>
+              <Route path="/inbox" element={<Inbox />} />
               <Route path="/talent-pool" element={<Talent />} />
               <Route path="/reports" element={<Reports />} />
             </Route>

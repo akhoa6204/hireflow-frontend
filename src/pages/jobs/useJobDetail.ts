@@ -14,12 +14,15 @@ export function useJobDetail() {
     a = useAction();
   const creating = id === "new";
   const job = q.data;
-  const own = job?.ownerId === u.id;
-  const canAllocate = Boolean(job) && (own || u.role === "ADMIN");
+  const admin = u.role === "ADMIN";
+  const own = Boolean(job) && (admin || (u.role === "HR_LEAD" && Boolean(u.groupId) &&
+    !job.sharedAcrossGroups && (job.ownerId === u.id || list(job.groups)
+      .some((allocation) => allocation.active && allocation.groupId === u.groupId))));
+  const canAllocate = Boolean(job) && (admin || (u.role === "HR_LEAD" && job.ownerId === u.id));
 
   const options = useData(
     creating ? "/groups" : `/jobs/${id}/available-groups`,
-    creating ? u.role === "HR_LEAD" : canAllocate,
+    creating ? admin : canAllocate,
   );
   const groups: AvailableGroup[] = list(options.data);
   function transitionJob(status: string) {
@@ -35,7 +38,9 @@ export function useJobDetail() {
     q,
     a,
     creating,
-    canCreate: u.role === "HR_LEAD",
+    canCreate: admin || u.role === "HR_LEAD",
+    admin,
+    actorId: u.id,
     transitionJob,
     allocation: { options, groups },
   };

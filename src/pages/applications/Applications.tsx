@@ -57,15 +57,17 @@ export function Applications() {
               onChange={(value) => setFilter("search", value, true)}
             />
           </div>
-          <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
-            <Checkbox
-              checked={mine}
-              onChange={(event) =>
-                setFilter("mine", event.target.checked ? "true" : "")
-              }
-            />
-            Chỉ hồ sơ của tôi
-          </label>
+          {user.role === "HR_LEAD" && (
+            <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
+              <Checkbox
+                checked={mine}
+                onChange={(event) =>
+                  setFilter("mine", event.target.checked ? "true" : "")
+                }
+              />
+              Chỉ hồ sơ của tôi
+            </label>
+          )}
         </div>
         <div
           className="mb-4 flex gap-1 overflow-x-auto border-b border-line py-1"

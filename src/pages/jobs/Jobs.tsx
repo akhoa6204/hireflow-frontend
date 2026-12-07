@@ -54,7 +54,7 @@ export function Jobs() {
         }
         sub="Quản lý nhu cầu tuyển dụng"
       >
-        {u.role === "HR_LEAD" && (
+        {(u.role === "HR_LEAD" || u.role === "ADMIN") && (
           <Button onClick={() => navigate("/jobs/new")}>+ Tạo vị trí</Button>
         )}
       </Head>

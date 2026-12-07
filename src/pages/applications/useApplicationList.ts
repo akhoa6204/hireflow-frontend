@@ -20,7 +20,7 @@ export function useApplicationList() {
   } = usePagedData("/applications", {
     status,
     search,
-    ownerId: mine ? user.id : "",
+    ownerId: mine && user.role === "HR_LEAD" ? user.id : "",
   });
 
   function setFilter(key: string, value: string, replace = false) {

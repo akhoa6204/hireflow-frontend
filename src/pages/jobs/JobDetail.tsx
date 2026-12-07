@@ -48,9 +48,11 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
   const { a, canAllocate, canCreate, own, allocation, transitionJob } = model;
   const creating = !job;
   const editable = creating || own;
-  const canDelete = Boolean(job && own && canCreate && job.status === "DRAFT");
+  const canDelete = Boolean(job && own && canCreate && (model.admin || job.ownerId === model.actorId) && job.status === "DRAFT");
   const dirty = changed || Object.keys(changes).length > 0;
-  const validGroups = Object.values(changes).every(
+  const needsGroup = creating && model.admin;
+  const validGroups = (!needsGroup || Object.values(changes).some(({ kind, groupId }) => kind === "add" && groupId)) &&
+    Object.values(changes).every(
     ({ kind, groupId, quota }) =>
       kind === "remove" ||
       (groupId && Number.isSafeInteger(Number(quota)) && Number(quota) > 0),
@@ -103,10 +105,17 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
           setSavedValues(values);
         };
         if (!id) {
-          const created = await api("/jobs", "POST", payload);
+          const created = await api("/jobs", "POST", {
+            ...payload,
+            ...(model.admin ? { allocations: Object.values(changes).flatMap((change) =>
+              change.kind === "remove" ? [] : [{ groupId: change.groupId, quota: Number(change.quota) }],
+            ) } : {}),
+          });
           id = created.id;
           savedId.current = id;
           markFieldsSaved();
+          setChanges({});
+          return id;
         } else if (updateFirst) {
           await updateFields();
           markFieldsSaved();
@@ -282,7 +291,7 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
       )}
       <JobGroupAllocation
         job={job ?? {}}
-        canAllocate={creating || canAllocate}
+        canAllocate={creating ? model.admin : canAllocate}
         allocation={allocation}
         busy={a.busy}
         changes={changes}

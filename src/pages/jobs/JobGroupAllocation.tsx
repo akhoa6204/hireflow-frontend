@@ -10,7 +10,6 @@ export type Change = {
   quota: string;
   kind: "add" | "edit" | "remove";
 };
-type Blank = { id: string; blank: true };
 
 const cellButton =
   "block min-h-8 w-full appearance-none rounded border-0 bg-transparent px-2 text-left text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent";
@@ -52,22 +51,11 @@ export function JobGroupAllocation({
     };
   }, [active]);
 
-  const [blankIndex, setBlankIndex] = useState(0);
   const groups: Row[] = list(job.groups);
-  const entries = Object.entries(changes);
-  const additions = entries.filter(([, change]) => change.kind === "add");
   const editable = canAllocate;
-  const blanks: Blank[] = editable
-    ? [blankIndex, blankIndex + 1].map((index) => ({
-        id: `blank-${index}`,
-        blank: true,
-      }))
-    : [];
-  const rows: Row[] = [
-    ...groups,
-    ...additions.map(([key]) => ({ id: key, blank: true })),
-    ...blanks.filter((row) => !changes[row.id]),
-  ];
+  const rows: Row[] = editable && !groups.some((group) => group.active)
+    ? [...groups, { id: "new-group", blank: true }]
+    : groups;
 
   function discard(key: string) {
     setChanges((current) => {
@@ -79,16 +67,10 @@ export function JobGroupAllocation({
 
   function update(key: string, change: Change) {
     setChanges((current) => ({ ...current, [key]: change }));
-    if (change.kind === "add" && !changes[key]) {
-      setBlankIndex(Number(key.slice("blank-".length)) + 1);
-    }
   }
 
-  const assigned = entries
-    .filter(([, change]) => change.kind === "add")
-    .map(([, change]) => change.groupId);
   return (
-    <Panel title="Phân bổ nhóm">
+    <Panel title="Nhóm phụ trách">
       {editable && allocation.options.isError && (
         <p role="alert">Không tải được danh sách nhóm.</p>
       )}
@@ -110,11 +92,7 @@ export function JobGroupAllocation({
                       aria-label="Chọn nhóm"
                       onClick={() => setActive(row.id)}
                     >
-                      {
-                        allocation.groups.find(
-                          (group) => group.id === change?.groupId,
-                        )?.name
-                      }
+                      {allocation.groups.find((group) => group.id === change?.groupId)?.name ?? "Chọn nhóm…"}
                     </button>
                   );
                 return (
@@ -133,17 +111,11 @@ export function JobGroupAllocation({
                     }
                   >
                     <option value="">Chọn nhóm…</option>
-                    {allocation.groups
-                      .filter(
-                        (group) =>
-                          group.id === change?.groupId ||
-                          !assigned.includes(group.id),
-                      )
-                      .map((group) => (
-                        <option key={group.id} value={group.id}>
-                          {group.name}
-                        </option>
-                      ))}
+                    {allocation.groups.map((group) => (
+                      <option key={group.id} value={group.id}>
+                        {group.name}
+                      </option>
+                    ))}
                   </select>
                 );
               },

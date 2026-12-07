@@ -85,7 +85,7 @@ function CandidateEditor() {
           r.talent &&
           !r.talent.revokedAt &&
           new Date(r.talent.expiresAt).getTime() > Date.now();
-        const canContactTalent = r.status === "REJECTED" && inTalentPool;
+        const canContactTalent = !model.readOnly && r.status === "REJECTED" && inTalentPool;
         const candidateActions = [
           ...(edit && r.status === "INTERVIEW"
             ? [{ label: "Đặt lịch phỏng vấn", dialog: "interview" as const }]

@@ -8,16 +8,15 @@ import { useUsers } from "./useUsers";
 export function Users() {
   const model = useUsers();
   const navigate = useNavigate();
-  if (model.u.role === "HR_LEAD") {
+  if (!model.isAdmin) {
     const groupId = model.u.groupId ?? "";
     return (
       <>
         <TeamMembers key={groupId} groupId={groupId} />
-        <TeamFormsPanel model={model} />
+        {model.u.role === "HR_LEAD" && groupId && <TeamFormsPanel model={model} />}
       </>
     );
   }
-  if (!model.isAdmin) return null;
   return (
     <>
       <Head title="Tài khoản">

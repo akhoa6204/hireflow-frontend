@@ -39,6 +39,14 @@ export function CandidateProfile({
         rows={list(r.documents)}
         columns={[
           ["Tệp", (d) => d.fileName],
+          ["Sao lưu Drive", (d) => {
+            const backup = d.driveBackup;
+            if (backup?.status === "completed")
+              return <span title={new Date(backup.completedAt).toLocaleString("vi-VN")}>Đã sao lưu</span>;
+            if (backup?.status === "failed")
+              return <span>{backup.reason ? `Cần xử lý · ${backup.reason}` : "Cần xử lý"}</span>;
+            return backup?.status === "pending" ? "Chờ sao lưu" : "Ngoài phạm vi sao lưu";
+          }],
           ["Phiên bản", (d) => d.version],
           ["Dung lượng", (d) => d.size.toLocaleString("vi-VN") + " byte"],
           [

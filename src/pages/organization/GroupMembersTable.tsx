@@ -20,6 +20,7 @@ export function GroupMembersTable({
   onToggleRemove,
   canRemoveMember,
   showEmail = false,
+  linkMembers = true,
   empty = "Nhóm chưa có thành viên.",
 }: {
   members: Row[];
@@ -32,6 +33,7 @@ export function GroupMembersTable({
   onToggleRemove: (id: string) => void;
   canRemoveMember: (user: Row) => boolean;
   showEmail?: boolean;
+  linkMembers?: boolean;
   empty?: string;
 }) {
   const navigate = useNavigate();
@@ -68,7 +70,7 @@ export function GroupMembersTable({
       rows={rows}
       empty={empty}
       onRowClick={(row) => {
-        if (row.kind === "saved") navigate(`/users/${row.id}`);
+        if (row.kind === "saved" && linkMembers) navigate(`/users/${row.id}`);
         if (row.kind === "blank" && !busy) setActiveRow(row.id);
       }}
       columns={[
@@ -76,7 +78,7 @@ export function GroupMembersTable({
           "Thành viên",
           (row) => {
             if (row.kind === "saved")
-              return (
+              return !linkMembers ? <strong>{row.user.fullName}</strong> : (
                 <Link
                   className="font-semibold text-ink no-underline hover:text-accent hover:underline"
                   to={`/users/${row.id}`}
