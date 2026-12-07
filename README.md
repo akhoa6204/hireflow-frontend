@@ -1,52 +1,107 @@
-# HireFlow Frontend v1.0
+<img src="public/branding/hireflow-logo.svg" alt="HireFlow" width="220">
 
-> Tài liệu nội bộ và bộ kiểm thử được giữ riêng trên máy phát triển. Các lệnh kiểm thử bên dưới cần bản cục bộ của các tệp này.
+# HireFlow Frontend
 
-![HireFlow — Recruitment simplified.](public/branding/hireflow-logo-with-tagline.svg)
-React 18 + TypeScript + Vite + React Router + TanStack Query + Tailwind CSS. Utility classes nằm trực tiếp trong JSX. UI tiếng Việt, giữ tên module/trạng thái tiếng Anh theo backend.
+[Tiếng Việt](README.vi.md) · [Live application](https://hireflow.io.vn/) · [Backend repository](https://github.com/akhoa6204/hireflow-backend)
 
-## Chạy local
-1. Giải nén, mở thư mục `hireflow-frontend`. Node.js 22 được khuyến nghị.
-2. Khởi động backend HireFlow v1.0 và PostgreSQL, migrate/seed theo README backend. Cấu hình APP_ORIGIN=http://localhost:5173; PORT=3000. Dùng localhost nhất quán, không đổi sang 127.0.0.1 vì cookie/CORS.
-3. `npm install`
-4. `cp .env.example .env`
-5. `npm run dev` — mở http://localhost:5173. Đăng nhập bằng tài khoản admin đã seed hoặc [tài khoản demo](../hireflow-backend/audit/DEMO_ACCOUNTS.md) khi backend chạy trên database demo.
-6. `npm run build` kiểm tra TypeScript và production bundle. Nếu deploy, cấu hình server SPA fallback về index.html cho /profile, /activate, /feedback và các route khác. HTTPS, cookie/cors backend phải phù hợp.
+[![Frontend CI](https://github.com/akhoa6204/hireflow-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/akhoa6204/hireflow-frontend/actions/workflows/ci.yml)
 
-## Cấu trúc frontend
+HireFlow is a recruitment workspace for account and group administration, job posting, candidate intake, interview coordination and hiring decisions. This repository contains the browser application and its public product, privacy, terms and data deletion pages. Workspace access requires an invited account.
 
-- `src/pages` chứa các màn hình theo nghiệp vụ.
-- `src/components/ui` chứa thư viện React/CSS nội bộ. Xem [danh mục component và ví dụ](src/components/ui/README.md).
-- `src/components/layout` chứa bố cục workspace. `src/components/shared` chứa các thành phần dùng lại theo ngữ cảnh HireFlow.
-- `src/hooks` chứa logic phiên đăng nhập, truy vấn và thao tác dữ liệu.
-- `src/services` chứa Axios client, kiểu dữ liệu API và service xác thực.
-- `src/routes` khai báo đường dẫn, `PublicRoute` và `ProtectedRoute`. `src/app` lắp các provider.
+## Contents
 
-## Tích hợp API
-Prefix /api/v1. JWT chỉ trong memory, refresh cookie HttpOnly do backend cấp, credentials include; 401 thử refresh một lần, dùng chung promise refresh. Không lưu Google tokens. Menu và route giới hạn role, backend mới là nguồn kiểm tra quyền chính thức.
+- [Features and roles](#features-and-roles)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Local setup](#local-setup)
+- [Scripts and testing](#scripts-and-testing)
+- [Deployment](#deployment)
+- [Limitations and roadmap](#limitations-and-roadmap)
+- [Documentation](#documentation)
 
-## Màn hình
-- Login, Activate, Feedback public (token fragment hoặc query, xóa khỏi URL sau khi đọc).
-- Dashboard, Users (invite/deactivate), Groups (create/assign), My Team (invite/list).
-- Jobs (list/create/edit/transition/duplicate/quota/assign), Candidates (list/filter/detail/profile/owner/pipeline/proposals/review).
-- Inbox (email, intake approval/ignore, suggested jobs, templates CRUD); compose email trong application detail và template preview.
-- My Forms (inspect edit URL, field mapping, single/multiple job mapping, connect/list/disconnect/copy applicant link).
-- Interviews (create từ application INTERVIEW, RSVP, complete/cancel, feedback links), Talent Pool (list/revoke/ghi nhận đồng ý tái ứng tuyển), Reports, Profile (đổi mật khẩu, Google OAuth connect/disconnect).
+## Features and roles
 
-## Kiểm thử
+| Role | Main work |
+| --- | --- |
+| Admin | Accounts, recruitment groups, lead appointment, system configuration, and company-wide job, candidate and interview visibility |
+| HR Lead | Team recruiting, job management, candidate workflow, decision review, Google Forms and team CV backup |
+| Recruiter | Assigned recruitment work, owned applications, personal Gmail inbox, Forms and interviews within server-enforced scope |
+
+Applications enter through Gmail, Forms or manual entry. Recruiters review and associate them with a job, screen the CV, schedule interviews, track feedback and record the hiring outcome. The workspace also includes talent and reporting views for recruitment roles. Google Meet links are generated through Google Calendar when the account supports it.
+
+```mermaid
+flowchart LR
+    Jobs[Open position] --> Intake[Gmail, Forms or manual intake]
+    Intake --> Review[Review and create application]
+    Review --> Screen[Screen candidate]
+    Screen --> Interview[Interview and feedback]
+    Interview --> Decision[Decision or offer]
+    Decision --> Outcome[Hiring outcome]
+```
+
+## Screenshots
+
+![HireFlow landing page](docs/assets/screenshots/landing.jpg)
+
+![HireFlow Admin dashboard with fictional data](docs/assets/screenshots/admin-dashboard.jpg)
+
+See the [screen gallery](docs/SCREENSHOTS.md) for locally captured views with fictional data.
+
+## Architecture
+
+React 18, TypeScript, Vite, React Router, TanStack Query, Axios and Tailwind CSS. Vitest and Testing Library cover components and client logic. Playwright exercises browser workflows backed by a local fixture API.
+
+- `src/routes/` defines public, session and role-aware routing. Backend authorization remains authoritative.
+- `src/pages/` groups features by business domain. `src/components/` contains shared UI and workspace layout.
+- `src/hooks/` handles session and query state. Feature components keep ephemeral form and dialog state locally.
+- `src/services/` owns API requests, session refresh and document downloads.
+- `public/` contains branding. `test/` and `e2e/` contain automated tests.
+
+The production build splits feature bundles where routes use lazy loading. API lists support pagination where implemented. CV previews use authenticated downloads and browser object URLs. See [architecture](docs/ARCHITECTURE.md), [routing](docs/ROUTES.md) and [API integration](docs/API-INTEGRATION.md).
+
+## Local setup
+
+Use Node.js 24 to align with the backend toolchain. The frontend CI workflow uses Node.js 22. Start the [backend](https://github.com/akhoa6204/hireflow-backend#local-setup) first, then run:
 
 ```bash
 npm ci
-npm run lint
-npm run build
-npm test
-npm run test:coverage
-npx playwright install chromium
-npm run test:e2e
+cp .env.example .env.local
+npm run dev
 ```
 
-Playwright cần backend đã build và database `hireflow_test` có seed theo [README backend](../hireflow-backend/README.md). Suite tự chạy backend trên cổng 33192 và frontend trên cổng 5190. Lệnh dùng Chrome headless và không gọi các nhà cung cấp bên ngoài.
+Open `http://localhost:5173` and sign in with a locally provisioned account.
 
-## Phạm vi đã kiểm tra
+| Variable | Meaning |
+| --- | --- |
+| `VITE_API_URL` | API base URL including `/api/v1`, for example `http://localhost:3000/api/v1` |
+| `VITE_GOOGLE_PICKER_*` | Optional legacy build-time fallback. Admin-managed backend configuration is preferred. See [API integration](docs/API-INTEGRATION.md). |
 
-Đã kiểm tra 13 tài khoản demo, điều hướng theo vai trò, khôi phục phiên, tìm Jobs/Candidates và phân trang. Những phần còn thiếu hoặc chưa kiểm tra đầy đủ nằm trong [báo cáo hoàn thành](../hireflow-backend/audit/FINAL_COMPLETION_REPORT.md). Private CV mở qua API xác thực. Nếu trạng thái gửi email là UNKNOWN, kiểm tra Gmail trước khi gửi lại.
+Vite variables are exposed to the browser. Keep server secrets, OAuth client secrets and database credentials on the backend.
+
+## Scripts and testing
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local Vite server |
+| `npm run lint` | Type and unused-symbol checks |
+| `npm test` / `npm run test:coverage` | Run Vitest suites |
+| `npm run build` / `npm run preview` | Build and preview `dist/` |
+| `npm run test:e2e` | Run Playwright against local browser and API fixture servers |
+
+See [Testing](docs/TESTING.md) for database isolation and Playwright setup.
+
+## Deployment
+
+GitHub Actions runs frontend validation. Vercel builds from the repository, uses the production API base through `VITE_API_URL`, and serves the SPA entry point for deep links. The [Vercel configuration](vercel.json) runs a production dependency audit, type checks, tests and the build. [Deployment guide](docs/DEPLOYMENT.md)
+
+## Limitations and roadmap
+
+- Google integrations depend on account grants, the OAuth publishing configuration and provider availability.
+- CV backup status tracks the Drive copy separately from the primary CV in HireFlow.
+- Future documentation and maintenance targets include more edge-case UI coverage for disconnected integrations and accessibility regression checks.
+
+## Documentation
+
+[Architecture](docs/ARCHITECTURE.md) · [Routes](docs/ROUTES.md) · [UI guidelines](docs/UI-GUIDELINES.md) · [Authentication](docs/AUTHENTICATION.md) · [API integration](docs/API-INTEGRATION.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) · [Screenshots](docs/SCREENSHOTS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+
+Maintained by [Anh Khoa](https://github.com/akhoa6204).
