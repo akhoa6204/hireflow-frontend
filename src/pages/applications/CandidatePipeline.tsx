@@ -1,32 +1,34 @@
-import type { useApplicationDetail } from "./useApplicationDetail";
-import {
-  Button, Panel, Select
-} from "../../components/ui";
-import { PipelineAction } from "./PipelineAction";
-import type { FormEventHandler } from "react";
+import { Panel, Select } from "../../components/ui";
+import type { ReactNode } from "react";
 
-export function CandidatePipeline({ pipeline, transferOptions, busy, transferOwner }: {
-  pipeline: ReturnType<typeof useApplicationDetail>["pipeline"];
+export function CandidatePipeline({
+  transferOptions,
+  owner,
+  onOwnerChange,
+  busy,
+  children,
+}: {
   transferOptions: [string, string][];
+  owner: string;
+  onOwnerChange: (value: string) => void;
   busy: boolean;
-  transferOwner: FormEventHandler<HTMLFormElement>;
+  children: ReactNode;
 }) {
   return (
     <Panel title="Tiến trình tuyển dụng">
-      <PipelineAction pipeline={pipeline} busy={busy} />
       {transferOptions.length > 0 && (
-        <form
-          className="grid gap-4 items-end flex-wrap mt-4 [&_label]:flex-[1_1_9rem]"
-          onSubmit={transferOwner}
-        >
+        <div className="max-w-lg">
           <Select
             label="Chuyển người phụ trách trong nhóm"
-            name="uid"
+            value={owner}
+            onChange={onOwnerChange}
             options={transferOptions}
+            required={false}
+            disabled={busy}
           />
-          <Button disabled={busy}>Chuyển</Button>
-        </form>
+        </div>
       )}
+      {children}
     </Panel>
   );
 }

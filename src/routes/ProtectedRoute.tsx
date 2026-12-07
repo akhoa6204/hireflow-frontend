@@ -1,8 +1,9 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import type { Role } from "../services/types";
 import { menu } from "./navigation";
 
-export function ProtectedRoute({ section }: { section?: string | string[] }) {
+export function ProtectedRoute({ section, roles }: { section?: string | string[]; roles?: Role[] }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading)
@@ -23,6 +24,7 @@ export function ProtectedRoute({ section }: { section?: string | string[] }) {
       />
     );
   const sections = typeof section === "string" ? [section] : section;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
   if (
     sections &&
     !menu.some(

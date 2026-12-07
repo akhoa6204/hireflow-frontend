@@ -16,21 +16,25 @@ const detailPages = [
   {
     path: "/applications",
     fallback: "Hồ sơ ứng viên",
+    newLabel: "Hồ sơ ứng viên mới",
     label: (data: any) => data?.candidate?.fullName,
   },
   {
     path: "/jobs",
     fallback: "Chi tiết công việc",
+    newLabel: "Vị trí tuyển dụng mới",
     label: (data: any) => data?.title,
   },
   {
     path: "/users",
     fallback: "Chi tiết tài khoản",
+    newLabel: "Tài khoản mới",
     label: (data: any) => data?.fullName,
   },
   {
     path: "/groups",
     fallback: "Chi tiết nhóm",
+    newLabel: "Nhóm tuyển dụng mới",
     label: (data: any) => data?.name,
   },
   {
@@ -81,9 +85,10 @@ export function useWorkspaceLayout() {
     ([path]) => path === section || matchPath(path, pathname),
   );
   const isDetail = Boolean(detail && id && page);
+  const newRecordLabel = id === "new" ? detail?.newLabel : undefined;
   const record = useData(
     id && detail ? `${detail.path}/${encodeURIComponent(id)}` : "",
-    isDetail,
+    isDetail && !newRecordLabel,
   );
   const listSearch =
     typeof state?.applicationListSearch === "string"
@@ -97,7 +102,7 @@ export function useWorkspaceLayout() {
     page?.[0] === "/jobs" && user.role === "RECRUITER" ? "Vị trí được giao" : page?.[1];
   const currentLabel =
     isDetail && detail
-      ? detail.label(record.data) || detail.fallback
+      ? newRecordLabel || detail.label(record.data) || detail.fallback
       : (parentLabel ?? "Chi tiết");
 
   function closeNavigation() {

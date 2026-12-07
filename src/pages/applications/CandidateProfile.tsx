@@ -1,41 +1,54 @@
+import type { ReactNode } from "react";
+import { TokenInput } from "../../components/TokenInput";
 import { list } from "../../lib/format";
-import {
-  Button, Field, Panel, DataTable
-} from "../../components/ui";
+import { Field, Panel, DataTable } from "../../components/ui";
 import { DocumentActions } from "./document-actions";
 import type { Row } from "../../services/types";
-import type { FormEventHandler } from "react";
+import type { useApplicationDetail } from "./useApplicationDetail";
 
-export function CandidateProfile({ r, edit, busy, saveProfile }: {
+export function CandidateProfile({
+  r,
+  edit,
+  busy,
+  profile,
+  onChange,
+  children,
+}: {
   r: Row;
+  children?: ReactNode;
   edit: boolean;
   busy: boolean;
-  saveProfile: FormEventHandler<HTMLFormElement>;
+  profile: ReturnType<typeof useApplicationDetail>["profile"];
+  onChange: ReturnType<typeof useApplicationDetail>["updateProfile"];
 }) {
   return (
     <Panel title="CV & hồ sơ">
       {r.sharedPhone && (
         <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          Một hồ sơ khác có cùng số điện thoại. Hãy kiểm tra thủ công
-          trước khi xử lý.
+          Một hồ sơ khác có cùng số điện thoại. Hãy kiểm tra thủ công trước khi
+          xử lý.
         </p>
       )}
       <p className="my-[0.45rem] mx-0">
         Điện thoại: {r.candidate?.phone || "—"}
       </p>
       <p className="my-[0.45rem] mx-0">
-        Kỹ năng: {list(r.skills).join(", ") || "—"} · Cấp độ:{" "}
-        {r.level || "—"}
+        Kỹ năng: {list(r.skills).join(", ") || "—"} · Cấp độ: {r.level || "—"}
       </p>
       <DataTable
         rows={list(r.documents)}
         columns={[
           ["Tệp", (d) => d.fileName],
+          ["Sao lưu Drive", (d) => {
+            const backup = d.driveBackup;
+            if (backup?.status === "completed")
+              return <span title={new Date(backup.completedAt).toLocaleString("vi-VN")}>Đã sao lưu</span>;
+            if (backup?.status === "failed")
+              return <span>{backup.reason ? `Cần xử lý · ${backup.reason}` : "Cần xử lý"}</span>;
+            return backup?.status === "pending" ? "Chờ sao lưu" : "Ngoài phạm vi sao lưu";
+          }],
           ["Phiên bản", (d) => d.version],
-          [
-            "Dung lượng",
-            (d) => d.size.toLocaleString("vi-VN") + " byte",
-          ],
+          ["Dung lượng", (d) => d.size.toLocaleString("vi-VN") + " byte"],
           [
             "Thao tác",
             (d) => (
@@ -49,35 +62,38 @@ export function CandidateProfile({ r, edit, busy, saveProfile }: {
         ]}
       />
       {edit && (
-        <form
-          className="grid gap-4 items-end flex-wrap mt-4 [&_label]:flex-[1_1_9rem]"
-          onSubmit={saveProfile}
+        <fieldset
+          disabled={busy}
+          className="m-0 mt-4 grid min-w-0 items-start gap-4 border-0 p-0 md:grid-cols-3"
         >
           <Field
-            key={r.candidate?.phone ?? ""}
             label="Số điện thoại"
             name="phone"
             type="tel"
             autoComplete="tel"
             maxLength={50}
             required={false}
-            defaultValue={r.candidate?.phone ?? ""}
+            value={profile.phone}
+            onChange={(value) => onChange("phone", value)}
           />
-          <Field
+          <TokenInput
+            key={r.id}
             label="Kỹ năng"
             name="skills"
-            required={false}
-            defaultValue={list(r.skills).join(", ")}
+            initialValues={list(r.skills)}
+            onValueChange={(value) => onChange("skills", value)}
           />
           <Field
             label="Cấp độ"
             name="level"
             required={false}
-            defaultValue={r.level ?? ""}
+            value={profile.level}
+            maxLength={100}
+            onChange={(value) => onChange("level", value)}
           />
-          <Button disabled={busy}>Lưu thông tin</Button>
-        </form>
+        </fieldset>
       )}
+      {children}
     </Panel>
   );
 }

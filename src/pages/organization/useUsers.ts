@@ -7,21 +7,20 @@ import type { FormEvent } from "react";
 
 export function useUsers() {
   const u = useCurrentUser(),
-    q = useData("/users?limit=100"),
-    g = useData("/groups"),
+    q = useData("/users?limit=100", u.role === "ADMIN"),
+    g = useData("/groups", u.role === "ADMIN"),
     forms = useData("/forms/team?limit=100", u.role === "HR_LEAD"),
     a = useAction();
 
   function inviteUser(e: FormEvent<HTMLFormElement>) {
     const b = form(e);
-    void a.run(async () => {
+    if (u.role !== "ADMIN" || a.busy) return;
+    return a.run(async () => {
       const result = await api("/users/invitations", "POST", {
         fullName: b.fullName,
         email: b.email,
-        role: u.role === "HR_LEAD" ? "RECRUITER" : b.role,
-        ...((u.role === "HR_LEAD" ? u.groupId : b.groupId)
-          ? { groupId: u.role === "HR_LEAD" ? u.groupId : b.groupId }
-          : {}),
+        role: b.role,
+        ...(b.groupId ? { groupId: b.groupId } : {}),
       });
       if (result.delivery !== "SENT")
         throw new Error(
@@ -32,13 +31,16 @@ export function useUsers() {
   }
 
   function deactivateUser(id: string) {
-    if (confirm("Vô hiệu hóa tài khoản?")) {
-      void a.run(() => api(`/users/${id}/deactivate`, "POST"));
-    }
+    return a.run(() => api(`/users/${id}/deactivate`, "POST"));
   }
 
   return {
-    u, q, forms, a, inviteUser, deactivateUser,
+    u,
+    q,
+    forms,
+    a,
+    inviteUser,
+    deactivateUser,
     isAdmin: u.role === "ADMIN",
     groupOptions: opt(list(g.data), "name"),
   };

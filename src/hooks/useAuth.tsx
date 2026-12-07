@@ -13,7 +13,10 @@ type Credentials = Parameters<typeof authService.login>[0];
 type AuthState = {
   user: User | null;
   loading: boolean;
-  login: (credentials: Credentials) => Promise<void>;
+  login: (credentials: Credentials) => Promise<string | undefined>;
+  finishPasswordReset: (
+    input: Parameters<typeof authService.finishPasswordReset>[0],
+  ) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -45,6 +48,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(credentials: Credentials) {
     const result = await authService.login(credentials);
     queryClient.clear();
+    if ("passwordResetToken" in result) {
+      setUser(null);
+      return result.passwordResetToken;
+    }
+    setUser(result.user);
+  }
+
+  async function finishPasswordReset(
+    input: Parameters<typeof authService.finishPasswordReset>[0],
+  ) {
+    const result = await authService.finishPasswordReset(input);
+    queryClient.clear();
     setUser(result);
   }
 
@@ -55,7 +70,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, finishPasswordReset, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

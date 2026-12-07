@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react";
 import { Progress } from "../components/ui";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Login, PublicForm } from "../pages/auth";
 import { WorkspaceLayout } from "../components/layout/WorkspaceLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
+import { DataDeletionPage, LandingPage, PrivacyPage, TermsPage } from "../pages/public/PublicSite";
 import { PublicRoute } from "./PublicRoute";
 
 const NotFound = lazy(() => import("../pages/not-found"));
@@ -86,6 +87,7 @@ export function AppRoutes() {
     <Suspense fallback={<Progress label="Đang tải trang" />}>
       <Routes>
         <Route element={<PublicRoute />}>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
         </Route>
         <Route element={<PublicRoute allowAuthenticated />}>
@@ -102,10 +104,11 @@ export function AppRoutes() {
             <Route path="/profile" element={<Profile />} />
             <Route element={<ProtectedRoute section="/users" />}>
               <Route path="/users" element={<Users />} />
+              <Route path="/users/new" element={<UserDetail creating />} />
               <Route path="/groups" element={<Groups />} />
               <Route path="/groups/:id" element={<GroupDetail />} />
             </Route>
-            <Route element={<ProtectedRoute section={["/users", "/team"]} />}>
+            <Route element={<ProtectedRoute roles={["ADMIN", "HR_LEAD"]} />}>
               <Route path="/users/:id" element={<UserDetail />} />
             </Route>
             <Route element={<ProtectedRoute section="/team" />}>
@@ -120,14 +123,20 @@ export function AppRoutes() {
               <Route path="/applications/:id" element={<ApplicationDetail />} />
               <Route path="/forms" element={<Forms />} />
               <Route path="/forms/:id" element={<FormDetail />} />
-              <Route path="/inbox" element={<Inbox />} />
+            </Route>
+            <Route element={<ProtectedRoute section="/interviews" />}>
               <Route path="/interviews" element={<Interviews />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={["HR_LEAD", "RECRUITER"]} />}>
+              <Route path="/inbox" element={<Inbox />} />
               <Route path="/talent-pool" element={<Talent />} />
               <Route path="/reports" element={<Reports />} />
             </Route>
           </Route>
         </Route>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/data-deletion" element={<DataDeletionPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>

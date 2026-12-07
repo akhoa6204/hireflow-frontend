@@ -5,21 +5,18 @@ import {
   Button,
   Data,
   Field,
-  Head, Panel,
-  Pill, DataTable,
-  Pagination
+  Head,
+  Panel,
+  Pill,
+  DataTable,
+  Pagination,
 } from "../../components/ui";
-import {
-  Link
-} from "react-router-dom";
+import { Link } from "react-router-dom";
 import { stageLabels } from "./stages";
-import { ManualApplication } from "./manual-application";
 
 export function Applications() {
   const {
     user,
-    creating,
-    setCreating,
     status,
     mine,
     navigate,
@@ -38,20 +35,16 @@ export function Applications() {
         sub="Tìm kiếm và theo dõi hồ sơ ứng viên theo giai đoạn tuyển dụng."
       >
         {user.groupId && (
-          <Button type="button" onClick={() => setCreating(true)}>
+          <Button
+            type="button"
+            onClick={() =>
+              navigate("/applications/new", { state: detailState })
+            }
+          >
             Tạo hồ sơ thủ công
           </Button>
         )}
       </Head>
-      {creating && user.groupId && (
-        <ManualApplication
-          groupId={user.groupId}
-          onClose={() => setCreating(false)}
-          onCreated={(id) =>
-            navigate(`/applications/${id}`, { state: detailState })
-          }
-        />
-      )}
       <Panel title="Hồ sơ ứng tuyển">
         <div className="mb-4 flex flex-wrap items-end gap-4">
           <div className="w-full sm:max-w-92">
@@ -64,15 +57,17 @@ export function Applications() {
               onChange={(value) => setFilter("search", value, true)}
             />
           </div>
-          <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
-            <Checkbox
-              checked={mine}
-              onChange={(event) =>
-                setFilter("mine", event.target.checked ? "true" : "")
-              }
-            />
-            Chỉ hồ sơ của tôi
-          </label>
+          {user.role === "HR_LEAD" && (
+            <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
+              <Checkbox
+                checked={mine}
+                onChange={(event) =>
+                  setFilter("mine", event.target.checked ? "true" : "")
+                }
+              />
+              Chỉ hồ sơ của tôi
+            </label>
+          )}
         </div>
         <div
           className="mb-4 flex gap-1 overflow-x-auto border-b border-line py-1"

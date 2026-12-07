@@ -1,7 +1,6 @@
 import { Head } from "../../components/ui";
 import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { TalentCandidates } from "./TalentCandidates";
-import { TalentReinviteDialog } from "./TalentReinviteDialog";
 import { useTalent } from "./useTalent";
 
 export function Talent() {
@@ -10,7 +9,7 @@ export function Talent() {
     <>
       <Head
         title="Ứng viên tiềm năng"
-        sub="Ứng viên tiềm năng còn thời hạn lưu trữ"
+        sub="Danh sách ứng viên tiềm năng còn trong thời hạn lưu 2 tháng."
       />
 
       <TalentCandidates model={model} />
@@ -25,7 +24,6 @@ export function Talent() {
       >
         Ứng viên sẽ được gỡ khỏi danh sách ứng viên tiềm năng.
       </ConfirmActionDialog>
-      <TalentReinviteDialog model={model} />
     </>
   );
 }

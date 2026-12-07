@@ -17,7 +17,6 @@ const labels: Record<string, string> = {
   OPEN: "Đang tuyển",
   ON_HOLD: "Tạm dừng",
   CLOSED: "Đã đóng",
-  ARCHIVED: "Đã lưu trữ",
   CONNECTED: "Đã kết nối",
   DISCONNECTED: "Đã ngắt kết nối",
   ERROR: "Có lỗi",

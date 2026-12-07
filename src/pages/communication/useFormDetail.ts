@@ -16,7 +16,10 @@ export function useFormDetail() {
   const editing = Boolean(id) && editingId === id;
   const record: Row | undefined = query.data;
   const actor = useCurrentUser();
-  const jobs = useData("/jobs?status=OPEN&assigned=true&limit=100", editing);
+  const scope = actor.role === "ADMIN" ? record?.ownerGroupId : actor.groupId;
+  const jobs = useData(actor.role === "ADMIN"
+    ? `/jobs?status=OPEN&groupId=${encodeURIComponent(scope ?? "")}&limit=100`
+    : "/jobs?status=OPEN&assigned=true&limit=100", editing && Boolean(scope));
   const saveAction = useAction();
   const questions = useData(`/forms/${encodeURIComponent(id)}/questions`, editing && Boolean(id));
   const [jobQuestion, setJobQuestion] = useState("");
@@ -38,7 +41,7 @@ export function useFormDetail() {
     .map((question) => [question.id, question.title]);
   const options: [string, string][] = list(jobs.data).flatMap((job) =>
     list(job.groups)
-      .filter((group) => group.active && group.groupId === actor.groupId)
+      .filter((group) => group.active && group.groupId === scope)
       .map(
         (group) => [group.id, `${job.code} · ${job.title}`] as [string, string],
       ),
@@ -115,7 +118,7 @@ export function useFormDetail() {
 
   return {
     query, action, saveAction, editing, toggleEditing, sync, copyLink,
-    connected: record?.status === "CONNECTED",
+    connected: record?.status === "CONNECTED" && record.canManage !== false,
     mappings: list(record?.mappings), customFields: list(record?.fieldMapping?.custom),
     questions, jobQuestion, setJobQuestion, jobQuestions, questionOptions, jobValues,
     keys, options, custom, customQuestions, saveMapping,

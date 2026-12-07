@@ -1,26 +1,39 @@
+import { useState } from "react";
+import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
+import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
+import { useAction } from "../../hooks/useRequests";
+import { api } from "../../services/http";
+import type { Row } from "../../services/types";
 import { useJobList } from "./useJobList";
 import { displayLabel } from "../../lib/labels";
-import { fmt, list, split, iso, form, opt } from "../../lib/format";
+import { fmt, list, opt } from "../../lib/format";
 import {
   Button,
-  Data, Field,
+  Data,
+  Field,
   Head,
   Panel,
   Pill,
   Select,
   DataTable,
-  Pagination
+  Pagination,
 } from "../../components/ui";
 import { Link } from "react-router-dom";
-import { api } from "../../services/http";
-import { JobFields } from "./JobFields";
 export function Jobs() {
+  const [pendingDelete, setPendingDelete] = useState<Row | null>(null);
+  const deletion = useAction();
+
+  async function deleteDraft() {
+    if (!pendingDelete || deletion.busy) return;
+    const result = await deletion.run(() =>
+      api<{ ok: boolean }>(`/jobs/${pendingDelete.id}`, "DELETE"),
+    );
+    if (result?.ok) setPendingDelete(null);
+  }
+
   const {
     navigate,
     u,
-    a,
-    show,
-    S,
     search,
     setSearch,
     status,
@@ -41,32 +54,11 @@ export function Jobs() {
         }
         sub="Quản lý nhu cầu tuyển dụng"
       >
-        {u.role === "HR_LEAD" && (
-          <Button onClick={() => S(!show)}>+ Tạo vị trí</Button>
+        {(u.role === "HR_LEAD" || u.role === "ADMIN") && (
+          <Button onClick={() => navigate("/jobs/new")}>+ Tạo vị trí</Button>
         )}
       </Head>
 
-      {show && (
-        <Panel title="Tạo vị trí tuyển dụng">
-          <form
-            className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] items-end"
-            onSubmit={(e) => {
-              const b = form(e);
-              void a.run(() =>
-                api("/jobs", "POST", {
-                  ...b,
-                  headcount: +b.headcount,
-                  skills: split(b.skills),
-                  deadline: b.deadline ? iso(b.deadline) : undefined,
-                }),
-              );
-            }}
-          >
-            <JobFields />
-            <Button disabled={a.busy}>Tạo bản nháp</Button>
-          </form>
-        </Panel>
-      )}
       <Panel title="Danh sách vị trí tuyển dụng">
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
           <Field
@@ -84,9 +76,10 @@ export function Jobs() {
             label="Trạng thái"
             required={false}
             value={status}
-            options={["DRAFT", "OPEN", "ON_HOLD", "CLOSED", "ARCHIVED"].map(
-              (value) => [value, displayLabel(value)],
-            )}
+            options={["DRAFT", "OPEN", "ON_HOLD", "CLOSED"].map((value) => [
+              value,
+              displayLabel(value),
+            ])}
             onChange={(value) => {
               setStatus(value);
               setPage(1);
@@ -105,7 +98,7 @@ export function Jobs() {
         </div>
         <Data q={q}>
           {(v) => (
-            <DataTable
+            <DataTable<Row>
               rows={list(v.data)}
               onRowClick={(row) => navigate(`/jobs/${row.id}`)}
               columns={[
@@ -138,6 +131,26 @@ export function Jobs() {
                     </span>
                   ),
                 ],
+                ...(u.role === "HR_LEAD"
+                  ? [
+                      [
+                        "Thao tác",
+                        (row: Row) =>
+                          row.status === "DRAFT" && row.ownerId === u.id ? (
+                            <button
+                              type="button"
+                              disabled={deletion.busy}
+                              aria-label={`Xóa bản nháp ${row.code}`}
+                              title="Xóa bản nháp"
+                              className="inline-grid size-8 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                              onClick={() => setPendingDelete(row)}
+                            >
+                              <WorkspaceIcon name="trash" />
+                            </button>
+                          ) : null,
+                      ] as [string, (row: Row) => React.ReactNode],
+                    ]
+                  : []),
               ]}
             />
           )}
@@ -148,6 +161,26 @@ export function Jobs() {
           </div>
         )}
       </Panel>
+      {pendingDelete && (
+        <ConfirmActionDialog
+          open
+          title="Xóa vị trí bản nháp?"
+          confirmLabel="Xóa bản nháp"
+          danger
+          busy={deletion.busy}
+          autoFocusCancel
+          onClose={() => {
+            if (!deletion.busy) setPendingDelete(null);
+          }}
+          onConfirm={() => void deleteDraft()}
+        >
+          Vị trí{" "}
+          <strong>
+            {pendingDelete.title} · {pendingDelete.code}
+          </strong>{" "}
+          và các phân bổ nhóm của bản nháp sẽ bị xóa.
+        </ConfirmActionDialog>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { Button, Panel } from "../../components/ui";
 import { fmt } from "../../lib/format";
 import { tabs, type Entry, type Group, type Status } from "./settings-model";
+import { EmailLogoField } from "./EmailLogoField";
 import { SettingsField } from "./SettingsField";
 import { useSettingsForm } from "./useSettingsForm";
 
@@ -16,6 +17,9 @@ export function SettingsPanel({
   const { action, draft, testing, provider, last, change, save, testConnection } =
     useSettingsForm(group, rows);
   const readiness = provider && status?.[provider];
+  const storage = status?.cloudinary;
+  const rootFolder = rows.find((row) => row.key === "CLOUDINARY_ROOT_FOLDER");
+  const folder = draft.CLOUDINARY_ROOT_FOLDER ?? rootFolder?.value;
 
   return (
     <Panel title={tabs.find(([key]) => key === group)![1]}>
@@ -35,9 +39,21 @@ export function SettingsPanel({
         </p>
       )}
       {group === "cloudinary" && (
-        <p className="rounded-lg bg-warning/10 p-3 text-sm">
-          Nếu đổi cloud, cần chuyển các CV hiện có sang cloud mới trước khi lưu.
-        </p>
+        <div className="space-y-2 rounded-lg border border-line bg-canvas p-3 text-sm">
+          {storage?.enabled && storage.configured && (
+            <p className="m-0">
+              Chế độ thư mục <strong>{storage.folderMode === "dynamic" ? "Dynamic" : storage.folderMode === "fixed" ? "Fixed" : "Chưa xác định"}</strong>
+            </p>
+          )}
+          {folder && storage?.storageEnvironment && (
+            <p className="m-0 break-all text-muted">
+              CV mới được lưu vào <code>{folder}/{storage.storageEnvironment}/resumes/YYYY/MM</code>
+            </p>
+          )}
+          <p className="m-0 text-muted">
+            Đổi thư mục gốc chỉ áp dụng cho lần tải lên tiếp theo. Giữ nguyên cloud đang dùng để tiếp tục đọc CV cũ.
+          </p>
+        </div>
       )}
 
       <form
@@ -47,7 +63,13 @@ export function SettingsPanel({
           void save();
         }}
       >
-        {rows.map((row) => (
+        {rows.map((row) => row.key === "COMPANY_EMAIL_LOGO" ? (
+          <EmailLogoField
+            key={row.key}
+            value={String(draft[row.key] ?? row.value ?? "")}
+            onChange={(value) => change(row.key, value)}
+          />
+        ) : (
           <SettingsField
             key={row.key}
             row={row}

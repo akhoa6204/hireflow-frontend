@@ -2,29 +2,33 @@ import type { useAction } from "../../hooks/useRequests";
 import { displayLabel } from "../../lib/labels";
 import { FeedbackDetails } from "./feedback-details";
 import { fmt, list } from "../../lib/format";
-import {
-  Button, Panel, DataTable
-} from "../../components/ui";
+import { Button, Panel, DataTable } from "../../components/ui";
 import { Link } from "react-router-dom";
 import { api } from "../../services/http";
 import type { Row, User } from "../../services/types";
 import { attendeeRoles, interviewStyle } from "./interview-display";
 
-export function InterviewDetails({ interview: i, user: u, action: a, onEdit }: {
+type InterviewDetailsProps = {
   interview: Row;
   user: User;
   action: ReturnType<typeof useAction>;
   onEdit: (interview: Row, attendeesOnly: boolean) => void;
+};
+
+export function InterviewDetails({
+  interview: i,
+  ...props
+}: InterviewDetailsProps & {
+  actionsInFooter?: boolean;
 }) {
   const app = i.application;
-  const edit = u.role === "HR_LEAD" || app?.ownerId === u.id;
   return (
     <Panel
       key={i.id}
       title={`Ứng viên: ${app?.candidate?.fullName ?? "Chưa có tên"}`}
     >
       <p className="text-sm text-muted">
-        {[app?.job?.title, app?.candidate?.normalizedEmail]
+        {[app?.job?.title, app?.jobGroup?.group?.name, app?.candidate?.normalizedEmail]
           .filter(Boolean)
           .join(" · ")}
       </p>
@@ -34,37 +38,16 @@ export function InterviewDetails({ interview: i, user: u, action: a, onEdit }: {
         >
           {interviewStyle(i.status).label}
         </span>
-        {i.status === "SCHEDULED" && i.organizerId === u.id && i.eventId && (
-          <>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                onEdit(i, false);
-              }}
-            >
-              Đổi lịch
-            </Button>
-            {new Date(i.startAt) > new Date() && (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  onEdit(i, true);
-                }}
-              >
-                Sửa người phỏng vấn
-              </Button>
-            )}
-          </>
-        )}
-        <Link
+        {(props.user.role !== "RECRUITER" || app?.ownerId === props.user.id) && <Link
           to={`/applications/${i.applicationId}`}
           className="text-accent-hover underline-offset-[0.2em] not-hover:no-underline focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2"
         >
           Xem hồ sơ ứng viên
-        </Link>
+        </Link>}
       </div>
+      <p className="my-[0.45rem] mx-0 text-sm text-muted">
+        Người phụ trách: {i.coordinator?.fullName ?? i.organizer?.fullName ?? "—"}
+      </p>
       <p className="my-[0.45rem] mx-0">
         {fmt(i.startAt)} – {fmt(i.endAt)} ·{" "}
         {i.mode === "ONLINE" ? "Trực tuyến" : "Tại văn phòng"}
@@ -99,21 +82,60 @@ export function InterviewDetails({ interview: i, user: u, action: a, onEdit }: {
           ],
         ]}
       />
+      {!props.actionsInFooter && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <InterviewDetailActions interview={i} {...props} />
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+export function InterviewDetailActions({
+  interview: i,
+  user: u,
+  action: a,
+  onEdit,
+}: InterviewDetailsProps) {
+  const edit = u.role !== "ADMIN" && (u.role === "HR_LEAD" || i.application?.ownerId === u.id || i.coordinatorId === u.id);
+  const organizer = u.role !== "ADMIN" && i.organizerId === u.id && (u.role === "HR_LEAD" || i.application?.ownerId === u.id);
+  return (
+    <>
+      {i.status === "SCHEDULED" && organizer && i.eventId && (
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={a.busy}
+            onClick={() => onEdit(i, false)}
+          >
+            Đổi lịch
+          </Button>
+          {new Date(i.startAt) > new Date() && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={a.busy}
+              onClick={() => onEdit(i, true)}
+            >
+              Sửa người phỏng vấn
+            </Button>
+          )}
+        </>
+      )}
       {edit && (
-        <div className="flex items-center gap-[0.6rem] flex-wrap m-[0.65rem_0_1rem]">
+        <>
           {i.status === "SCHEDULED" && (
             <>
               <Button
                 disabled={a.busy || new Date(i.startAt) > new Date()}
                 onClick={() =>
-                  void a.run(() =>
-                    api(`/interviews/${i.id}/complete`, "POST"),
-                  )
+                  void a.run(() => api(`/interviews/${i.id}/complete`, "POST"))
                 }
               >
                 Hoàn tất
               </Button>
-              {i.organizerId === u.id && (
+              {organizer && (
                 <Button
                   variant="danger"
                   onClick={() => {
@@ -150,8 +172,8 @@ export function InterviewDetails({ interview: i, user: u, action: a, onEdit }: {
                   Gửi feedback: {x.email}
                 </Button>
               ))}
-        </div>
+        </>
       )}
-    </Panel>
+    </>
   );
 }

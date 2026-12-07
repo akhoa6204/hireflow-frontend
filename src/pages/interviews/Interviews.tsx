@@ -1,15 +1,10 @@
 import { InterviewToolbar } from "./InterviewToolbar";
 import { InterviewCalendarPanel } from "./InterviewCalendarPanel";
 import { RescheduleInterviewDialog } from "./RescheduleInterviewDialog";
-import { InterviewDetails } from "./InterviewDetails";
+import { InterviewDetailActions, InterviewDetails } from "./InterviewDetails";
 import { useInterviews } from "./useInterviews";
 import { list } from "../../lib/format";
-import {
-  Button,
-  Data,
-  Dialog, Head,
-  Pagination
-} from "../../components/ui";
+import { Button, Data, Dialog, Head, Pagination } from "../../components/ui";
 export function Interviews() {
   const model = useInterviews();
   const {
@@ -68,21 +63,31 @@ export function Interviews() {
         title="Chi tiết lịch phỏng vấn"
         className="w-[min(100%-2rem,52rem)]!"
         actions={
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setSelected("")}
-          >
-            Đóng
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setSelected("")}
+            >
+              Đóng
+            </Button>
+            {interviewDetail.data && selectedInterview && (
+              <InterviewDetailActions
+                interview={selectedInterview}
+                user={u}
+                action={a}
+                onEdit={editInterview}
+              />
+            )}
+          </>
         }
       >
-
         {selected && (
           <Data q={interviewDetail}>
             {() =>
               selectedInterview ? (
                 <InterviewDetails
+                  actionsInFooter
                   interview={selectedInterview}
                   user={u}
                   action={a}
