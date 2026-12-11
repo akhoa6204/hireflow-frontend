@@ -20,7 +20,7 @@ export function GoogleConnectionPanel({ model }: { model: ReturnType<typeof useP
     <section id="google" aria-labelledby="profile-google" className={profileCard}>
       <div className="flex items-start gap-3">
         <span
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"
+          className="grid size-10 shrink-0 place-items-center bg-accent-soft text-accent"
           aria-hidden="true"
         >
           <WorkspaceIcon name="/inbox" />
@@ -63,7 +63,7 @@ export function GoogleConnectionPanel({ model }: { model: ReturnType<typeof useP
                 />
               </div>
               {warning && (
-                <p className="m-0 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <p className="m-0 border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                   {warning}
                 </p>
               )}

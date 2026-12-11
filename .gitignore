@@ -29,3 +29,4 @@ coverage/
 !/test/intake.test.tsx
 !/test/reports.test.tsx
 !/test/organization.test.tsx
+!/test/settings.test.tsx

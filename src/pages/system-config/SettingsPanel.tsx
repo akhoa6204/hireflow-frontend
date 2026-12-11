@@ -1,6 +1,7 @@
-import { Button, Panel } from "../../components/ui";
+import { Button } from "../../components/ui";
+import { Chip, Section } from "../../components/erp";
 import { fmt } from "../../lib/format";
-import { tabs, type Entry, type Group, type Status } from "./settings-model";
+import { readiness as readinessChip, tabs, type Entry, type Group, type Status } from "./settings-model";
 import { EmailLogoField } from "./EmailLogoField";
 import { SettingsField } from "./SettingsField";
 import { useSettingsForm } from "./useSettingsForm";
@@ -22,24 +23,21 @@ export function SettingsPanel({
   const folder = draft.CLOUDINARY_ROOT_FOLDER ?? rootFolder?.value;
 
   return (
-    <Panel title={tabs.find(([key]) => key === group)![1]}>
+    <Section title={tabs.find(([key]) => key === group)![1]}>
+      <div className="grid gap-4 pt-4">
       {readiness && (
-        <p className="text-sm text-muted">
-          {readiness.enabled
-            ? readiness.configured
-              ? "Đã có cấu hình"
-              : "Chưa đủ cấu hình"
-            : "Đã tắt tích hợp"}
+        <p className="m-0 text-sm">
+          <Chip tone={readinessChip(readiness)[0]}>{readinessChip(readiness)[1]}</Chip>
         </p>
       )}
       {group === "google" && (
-        <p className="rounded-lg bg-warning/10 p-3 text-sm">
+        <p className="m-0 border-l-2 border-amber-500 bg-amber-50 p-3 text-sm">
           Đổi OAuth Client ID hoặc đường dẫn callback có thể yêu cầu HR kết nối
           Google lại.
         </p>
       )}
       {group === "cloudinary" && (
-        <div className="space-y-2 rounded-lg border border-line bg-canvas p-3 text-sm">
+        <div className="space-y-2 border border-line bg-white p-3 text-sm">
           {storage?.enabled && storage.configured && (
             <p className="m-0">
               Chế độ thư mục <strong>{storage.folderMode === "dynamic" ? "Dynamic" : storage.folderMode === "fixed" ? "Fixed" : "Chưa xác định"}</strong>
@@ -102,6 +100,7 @@ export function SettingsPanel({
           </Button>
         </div>
       </form>
-    </Panel>
+      </div>
+    </Section>
   );
 }

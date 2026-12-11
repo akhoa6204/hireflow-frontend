@@ -1,3 +1,5 @@
+import type { Tone } from "../../components/erp";
+
 export const tabs = [
   ["google", "Tích hợp Google"],
   ["cloudinary", "Cloudinary"],
@@ -27,3 +29,9 @@ export type Status = Record<Provider, { enabled: boolean; configured: boolean }>
 };
 
 export type Probe = { ok: boolean; message: string };
+
+export function readiness(state?: { enabled: boolean; configured: boolean }): [Tone, string] {
+  if (!state) return ["gray", "Đang kiểm tra"];
+  if (!state.enabled) return ["gray", "Đã tắt"];
+  return state.configured ? ["green", "Sẵn sàng"] : ["amber", "Thiếu cấu hình"];
+}
