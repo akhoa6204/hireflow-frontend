@@ -11,7 +11,7 @@ export function WorkspaceLayout() {
       onKeyDown={(event) => {
         if (event.key === "Escape") model.closeNavigation();
       }}
-      className={`min-h-dvh bg-canvas lg:grid ${model.compact
+      className={`erp min-h-dvh bg-white lg:grid ${model.compact
         ? "lg:grid-cols-[4.5rem_minmax(0,1fr)]"
         : "lg:grid-cols-[var(--spacing-sidebar)_minmax(0,1fr)]"
       }`}

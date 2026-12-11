@@ -9,9 +9,9 @@ export function Profile() {
   return (
     <div className="grid gap-6">
       <ProfileHeader model={model} />
-      <div className={`grid items-start gap-6 ${model.canConnect ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "max-w-3xl"}`}>
+      <div className={`grid items-start gap-6 ${model.canConnect ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : ""}`}>
         {model.canConnect && <GoogleConnectionPanel model={model} />}
-        <div className="grid gap-6">
+        <div className={`grid items-start gap-6 ${model.canConnect ? "" : "lg:grid-cols-2"}`}>
           <PersonalInfoPanel model={model} />
           <PasswordPanel model={model} />
         </div>

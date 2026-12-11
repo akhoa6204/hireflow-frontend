@@ -6,7 +6,7 @@ export function Input(props: ComponentPropsWithoutRef<"input">) {
     <input
       {...props}
       className={[
-        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink [[type=checkbox]]:w-auto [[type=checkbox]]:accent-accent [[type=range]]:accent-accent [[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
+        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none in-[.erp]:focus-visible:outline-2 in-[.erp]:focus-visible:outline-offset-0 in-[.erp]:focus-visible:outline-ink bg-white text-ink [[type=checkbox]]:w-auto [[type=checkbox]]:accent-accent [[type=range]]:accent-accent [[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
         props.className,
       ]
         .filter(Boolean)
@@ -20,7 +20,7 @@ export function Textarea(props: ComponentPropsWithoutRef<"textarea">) {
     <textarea
       {...props}
       className={[
-        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink min-h-24 resize-y focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
+        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none in-[.erp]:focus-visible:outline-2 in-[.erp]:focus-visible:outline-offset-0 in-[.erp]:focus-visible:outline-ink bg-white text-ink min-h-24 resize-y focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
         props.className,
       ]
         .filter(Boolean)
@@ -37,7 +37,7 @@ export function Checkbox(
       {...props}
       type="checkbox"
       className={[
-        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink [[type=checkbox]]:w-auto [[type=checkbox]]:accent-accent [[type=range]]:accent-accent [[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
+        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none in-[.erp]:focus-visible:outline-2 in-[.erp]:focus-visible:outline-offset-0 in-[.erp]:focus-visible:outline-ink bg-white text-ink [[type=checkbox]]:w-auto [[type=checkbox]]:accent-accent [[type=range]]:accent-accent [[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
         props.className,
       ]
         .filter(Boolean)
@@ -102,7 +102,7 @@ export function Select({
           onChange ? (event) => onChange(event.target.value) : undefined
         }
         className={[
-          "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink appearance-none pr-8 bg-(image:--select-chevron) bg-position-[right_0.65rem_center] bg-no-repeat focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
+          "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none in-[.erp]:focus-visible:outline-2 in-[.erp]:focus-visible:outline-offset-0 in-[.erp]:focus-visible:outline-ink bg-white text-ink appearance-none pr-8 bg-(image:--select-chevron) bg-position-[right_0.65rem_center] bg-no-repeat focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
           props.className,
         ]
           .filter(Boolean)
