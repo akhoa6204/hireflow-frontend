@@ -21,3 +21,4 @@ coverage/
 !/test/workspace.test.tsx
 !/test/landing.test.tsx
 !/test/public-pages.test.tsx
+!/test/dashboard.test.tsx

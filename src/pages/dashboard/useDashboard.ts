@@ -1,21 +1,11 @@
+import { useState } from "react";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useData } from "../../hooks/useRequests";
+import type { Period } from "./types";
 
 export function useDashboard() {
   const user = useCurrentUser();
-  const admin = user.role === "ADMIN";
-  const recruiter = user.role === "RECRUITER";
-  const accounts = useData("/reports/accounts?summary=true", admin);
-  const recruitment = useData("/reports/recruitment", !admin);
-  const interviews = useData("/interviews", !admin);
-  const assigned = useData(
-    "/jobs?assigned=true&status=OPEN&limit=1&includeTotal=true",
-    recruiter,
-  );
-
-  return {
-    user, admin, recruiter, accounts, recruitment, interviews, assigned,
-    primaryPath: admin ? "/users" : "/applications",
-    secondaryPath: admin ? "/groups" : "/interviews",
-  };
+  const [period, setPeriod] = useState<Period>("week");
+  const summary = useData(`/dashboard?period=${period}`);
+  return { user, period, setPeriod, summary };
 }
