@@ -8,11 +8,16 @@ import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import type { Row } from "../../services/types";
 import { dayFormat } from "./interview-display";
+import { addDays, weekStart } from "./week";
 
 export function useInterviews() {
   const u = useCurrentUser();
   const a = useAction();
-  const [view, setView] = useState<"calendar" | "list">("calendar");
+  const [view, setView] = useState<"week" | "calendar" | "list">("week");
+  const [week, setWeek] = useState(() => weekStart(Date.now()));
+  const [focus, setFocus] = useState("");
+  const [jobId, setJobId] = useState("");
+  const [interviewerId, setInterviewerId] = useState("");
   const [month, setMonth] = useState(() =>
     dayFormat.format(new Date()).slice(0, 7),
   );
@@ -24,14 +29,24 @@ export function useInterviews() {
   }
   const [reschedule, setReschedule] = useState<Row | null>(null);
   const [attendeesOnly, setAttendeesOnly] = useState(false);
-  const calendarQuery = new URLSearchParams({
-    month,
+  const narrow = {
     ...(search ? { search } : {}),
+    ...(jobId ? { jobId } : {}),
+    ...(interviewerId ? { interviewerId } : {}),
+  };
+  const calendarQuery = new URLSearchParams({ month, ...narrow });
+  const weekQuery = new URLSearchParams({
+    from: new Date(week).toISOString(),
+    to: new Date(addDays(week, 7)).toISOString(),
+    ...narrow,
   });
+  const weekly = useData(`/interviews?${weekQuery}`, view === "week");
+  const jobs = useData("/jobs?limit=100&status=OPEN");
+  const people = useData("/users?limit=100", u.role !== "RECRUITER");
   const calendar = useData(`/interviews?${calendarQuery}`, view === "calendar");
   const { result, page, pages, setPage } = usePagedData(
     "/interviews",
-    { search },
+    { search, jobId, interviewerId },
     view === "list",
   );
   const interviewDetail = useData(
@@ -104,7 +119,12 @@ export function useInterviews() {
     setMonth(dayFormat.format(new Date()).slice(0, 7));
   }
 
-  function changeView(next: "calendar" | "list") {
+  function moveWeek(offset: number) {
+    setFocus("");
+    setWeek((current) => (offset === 0 ? weekStart(Date.now()) : addDays(current, offset * 7)));
+  }
+
+  function changeView(next: "week" | "calendar" | "list") {
     setSelected("");
     setView(next);
   }
@@ -113,6 +133,18 @@ export function useInterviews() {
     u,
     a,
     view,
+    week,
+    weekly,
+    moveWeek,
+    focus,
+    setFocus,
+    jobs,
+    people,
+    jobId,
+    setJobId,
+    interviewerId,
+    setInterviewerId,
+    setSearch,
     changeView,
     month,
     goToCurrentMonth,

@@ -25,3 +25,4 @@ coverage/
 !/test/jobs.test.tsx
 !/test/applications.test.tsx
 !/test/candidate.test.tsx
+!/test/interviews.test.tsx
