@@ -1,5 +1,5 @@
-import { Button } from "./button";
-import { ButtonGroup } from "./selection";
+const cell =
+  "inline-flex min-h-8 min-w-8 items-center justify-center border-y-0 border-r-0 border-l border-solid border-line bg-white px-2.5 text-sm font-semibold tabular-nums text-ink first:border-l-0 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-white aria-[current=page]:bg-ink aria-[current=page]:text-white";
 
 export function Pagination({
   page,
@@ -19,41 +19,48 @@ export function Pagination({
     ),
   ].sort((a, b) => a - b);
   return (
-    <nav aria-label="Phân trang">
-      <ButtonGroup>
-        <Button
+    <nav aria-label="Phân trang" className="flex">
+      <div className="inline-flex border border-solid border-line">
+        <button
           type="button"
-          variant="secondary"
+          className={cell}
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
         >
-          Trước
-        </Button>
-        {visible.map((value, index) => (
-          <span className="flex items-center gap-2 flex-wrap" key={value}>
-            {index > 0 && value - visible[index - 1] > 1 && (
-              <span aria-hidden="true">…</span>
-            )}
-            <Button
-              type="button"
-              variant={page === value ? "primary" : "secondary"}
-              aria-current={page === value ? "page" : undefined}
-              aria-label={`Trang ${value}`}
-              onClick={() => onChange(value)}
-            >
-              {value}
-            </Button>
-          </span>
-        ))}
-        <Button
+          ‹ Trước
+        </button>
+        {visible.flatMap((value, index) => [
+          ...(index > 0 && value - visible[index - 1] > 1
+            ? [
+                <span
+                  key={`gap-${value}`}
+                  aria-hidden="true"
+                  className="inline-flex min-w-8 items-center justify-center border-l border-solid border-line text-sm text-muted"
+                >
+                  …
+                </span>,
+              ]
+            : []),
+          <button
+            key={value}
+            type="button"
+            className={cell}
+            aria-current={page === value ? "page" : undefined}
+            aria-label={`Trang ${value}`}
+            onClick={() => onChange(value)}
+          >
+            {value}
+          </button>,
+        ])}
+        <button
           type="button"
-          variant="secondary"
+          className={cell}
           disabled={page >= pages}
           onClick={() => onChange(page + 1)}
         >
-          Sau
-        </Button>
-      </ButtonGroup>
+          Sau ›
+        </button>
+      </div>
     </nav>
   );
 }
