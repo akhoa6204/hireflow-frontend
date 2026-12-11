@@ -1,3 +1,4 @@
+import { pipelineActions } from "./stages";
 import { templateNeedsInterview } from "../../lib/email-template";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useData, useAction } from "../../hooks/useRequests";
@@ -14,13 +15,6 @@ type EmailSchedule = {
   location: string;
   calendarUrl: string;
   meetUrl?: string;
-};
-
-const pipelineActions: Record<string, string[]> = {
-  SCREENING: ["INTERVIEW", "REJECTED", "WITHDRAWN"],
-  INTERVIEW: ["EVALUATION", "REJECTED", "WITHDRAWN"],
-  EVALUATION: ["OFFER", "REJECTED", "WITHDRAWN"],
-  OFFER: ["HIRED", "REJECTED", "WITHDRAWN"],
 };
 
 export function useApplicationDetail() {
