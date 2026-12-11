@@ -7,6 +7,7 @@ HireFlow cung cấp không gian làm việc để quản lý nhóm tuyển dụn
 ## Mục lục
 
 - [Tính năng và vai trò](#tính-năng-và-vai-trò)
+- [Ảnh giao diện](#ảnh-giao-diện)
 - [Kiến trúc](#kiến-trúc)
 - [Chạy local](#chạy-local)
 - [Kiểm thử và triển khai](#kiểm-thử-và-triển-khai)
@@ -18,7 +19,25 @@ HireFlow cung cấp không gian làm việc để quản lý nhóm tuyển dụn
 - **HR Lead** quản lý tuyển dụng trong nhóm, duyệt đề xuất đủ điều kiện và cấu hình sao lưu CV của nhóm.
 - **Chuyên viên tuyển dụng** xử lý vị trí được giao và hồ sơ theo phạm vi backend cấp. Gmail chỉ hiển thị theo kết nối của từng người.
 
-Luồng tiêu biểu là mở vị trí, nhận hồ sơ qua Gmail, Forms hoặc nhập thủ công, sàng lọc, đặt lịch Calendar/Meet, ghi nhận nhận xét và cập nhật kết quả. Xem [ảnh giao diện local](docs/SCREENSHOTS.md).
+Luồng tiêu biểu là mở vị trí, nhận hồ sơ qua Gmail, Forms hoặc nhập thủ công, sàng lọc, đặt lịch Calendar/Meet, ghi nhận nhận xét và cập nhật kết quả.
+
+## Ảnh giao diện
+
+Workspace theo bố cục ERP phẳng: nền trắng, đường kẻ đậm, nhãn mono và bảng dày thông tin. Ảnh chụp từ bản build hiện tại với dữ liệu giả lập.
+
+![Trang giới thiệu HireFlow](docs/assets/screenshots/landing.jpg)
+
+| Admin | HR Lead | Chuyên viên |
+| --- | --- | --- |
+| ![Tổng quan Admin](docs/assets/screenshots/admin-dashboard.jpg) | ![Tổng quan HR Lead](docs/assets/screenshots/lead-dashboard.jpg) | ![Tổng quan chuyên viên](docs/assets/screenshots/recruiter-dashboard.jpg) |
+
+| Danh sách ứng viên | Pipeline |
+| --- | --- |
+| ![Danh sách ứng viên](docs/assets/screenshots/candidates.jpg) | ![Pipeline](docs/assets/screenshots/pipeline.jpg) |
+| **Hồ sơ ứng viên** | **Báo cáo** |
+| ![Hồ sơ ứng viên](docs/assets/screenshots/candidate-detail.jpg) | ![Báo cáo tuyển dụng](docs/assets/screenshots/reports.jpg) |
+
+Xem đủ các màn trong [thư viện ảnh](docs/SCREENSHOTS.md).
 
 ## Kiến trúc
 

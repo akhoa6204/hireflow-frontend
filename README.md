@@ -41,11 +41,39 @@ flowchart LR
 
 ## Screenshots
 
+The workspace uses a flat ERP layout: white surfaces, ink rules, mono labels and dense tables. Every image below comes from the current build with fictional data served by a local fixture API.
+
 ![HireFlow landing page](docs/assets/screenshots/landing.jpg)
 
-![HireFlow Admin dashboard with fictional data](docs/assets/screenshots/admin-dashboard.jpg)
+### Dashboards by role
 
-See the [screen gallery](docs/SCREENSHOTS.md) for locally captured views with fictional data.
+| Admin | HR Lead | Recruiter |
+| --- | --- | --- |
+| ![Admin dashboard](docs/assets/screenshots/admin-dashboard.jpg) | ![HR Lead dashboard](docs/assets/screenshots/lead-dashboard.jpg) | ![Recruiter dashboard](docs/assets/screenshots/recruiter-dashboard.jpg) |
+
+### Recruiting
+
+| Candidate list | Pipeline |
+| --- | --- |
+| ![Candidate list](docs/assets/screenshots/candidates.jpg) | ![Pipeline board](docs/assets/screenshots/pipeline.jpg) |
+| **Candidate details** | **Jobs** |
+| ![Candidate details](docs/assets/screenshots/candidate-detail.jpg) | ![Job list](docs/assets/screenshots/jobs.jpg) |
+| **Interviews** | **Reports** |
+| ![Interview week view](docs/assets/screenshots/interviews.jpg) | ![Recruitment report](docs/assets/screenshots/reports.jpg) |
+
+### Organization and settings
+
+| Accounts | System configuration |
+| --- | --- |
+| ![Accounts](docs/assets/screenshots/users.jpg) | ![System configuration](docs/assets/screenshots/system-config.jpg) |
+
+### Mobile
+
+| Sign in | Recruiter dashboard |
+| --- | --- |
+| <img src="docs/assets/screenshots/login-mobile.jpg" alt="Sign in on mobile" width="260"> | <img src="docs/assets/screenshots/recruiter-mobile.jpg" alt="Recruiter dashboard on mobile" width="260"> |
+
+See the [screen gallery](docs/SCREENSHOTS.md) for every captured view.
 
 ## Architecture
 
