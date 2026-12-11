@@ -89,7 +89,3 @@ export const retiredTasks = [
   "Nhắn hỏi lịch trống.",
   "Nhận xét trong nhóm chat.",
 ];
-
-export const landingContainer = "mx-auto w-full max-w-[82.5rem] px-5 sm:px-8";
-export const darkAction =
-  "inline-flex min-h-14 items-center justify-center gap-2.5 bg-ink px-7 text-[1.0625rem] font-bold text-white no-underline hover:bg-accent";

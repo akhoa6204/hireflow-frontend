@@ -1,6 +1,7 @@
+import { publicContainer, darkAction } from "../shell";
 import { Link } from "react-router-dom";
 import { ToolLogo } from "./ToolLogo";
-import { darkAction, googleLogo, googleTools, heroWords, landingContainer, type HeroWord } from "./landingContent";
+import { googleLogo, googleTools, heroWords, type HeroWord } from "./landingContent";
 
 function HeroWordRow({ word, note, logos, highlight }: HeroWord) {
   return (
@@ -20,7 +21,7 @@ function HeroWordRow({ word, note, logos, highlight }: HeroWord) {
 
 export function LandingHero() {
   return (
-    <section className={`${landingContainer} pt-6`}>
+    <section className={`${publicContainer} pt-6`}>
       <h1 aria-label={heroWords.map(({ word }) => word).join(" ")} className="m-0 flex flex-col">
         {heroWords.map((item) => <HeroWordRow key={item.word} {...item} />)}
       </h1>

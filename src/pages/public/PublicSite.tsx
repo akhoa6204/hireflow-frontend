@@ -1,102 +1,10 @@
-import { useEffect, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
+import { Link } from "react-router-dom";
+import { LegalPage } from "./legal/LegalPage";
+import { googlePermissionsUrl, supportEmail } from "./publicConfig";
 
-export const supportEmail = "khoaanh662004@gmail.com";
+export { googlePermissionsUrl } from "./publicConfig";
+
 const deletionEmail = `mailto:${supportEmail}?subject=HireFlow%20data%20deletion%20request`;
-export const googlePermissionsUrl = "https://myaccount.google.com/connections";
-
-export const policyLinks = [
-  ["/privacy", "Privacy Policy"],
-  ["/terms", "Terms of Service"],
-  ["/data-deletion", "Yêu cầu xóa dữ liệu"],
-];
-const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
-const primaryAction = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white no-underline hover:bg-accent-hover";
-const footerLink = "w-fit text-slate-300 no-underline hover:text-white hover:underline";
-
-export function useScrollTopOnNavigate() {
-  const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
-  }, [pathname, hash]);
-  return pathname;
-}
-
-export function PublicLayout({ children }: { children: ReactNode }) {
-  const pathname = useScrollTopOnNavigate();
-
-  return (
-    <div className="flex min-h-dvh flex-col bg-white text-ink">
-      <header className="border-b border-line bg-white">
-        <div className={`${container} flex min-h-[76px] flex-wrap items-center justify-between gap-3 py-3`}>
-          <Link to="/" aria-label="HireFlow home">
-            <img className="block w-36 sm:w-40" src="/branding/hireflow-logo.svg" alt="HireFlow" width="160" height="45" />
-          </Link>
-          {pathname !== "/login" && (
-            <Link to="/login" className={primaryAction}>Đăng nhập</Link>
-          )}
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col">{children}</main>
-      <footer className="bg-ink text-white">
-        <div className={container}>
-          <div className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.8fr_0.95fr_1.15fr] lg:py-14">
-            <div>
-              <Link to="/" aria-label="HireFlow home">
-                <img className="block w-40" src="/branding/hireflow-logo-dark.svg" alt="HireFlow" width="160" height="45" />
-              </Link>
-              <p className="mb-0 mt-3 max-w-60 text-sm leading-relaxed text-slate-300">Không gian làm việc dành cho đội ngũ tuyển dụng.</p>
-            </div>
-            <nav aria-label="Sản phẩm" className="grid content-start gap-2.5 text-sm">
-              <h2 className="m-0 mb-1 text-base font-semibold">Sản phẩm</h2>
-              <Link className={footerLink} to="/">Trang chủ</Link>
-              <Link className={footerLink} to="/login">Đăng nhập HireFlow</Link>
-            </nav>
-            <nav aria-label="Chính sách" className="grid content-start gap-2.5 text-sm">
-              <h2 className="m-0 mb-1 text-base font-semibold">Chính sách</h2>
-              {policyLinks.map(([path, label]) => <Link className={footerLink} to={path} key={path}>{label}</Link>)}
-            </nav>
-            <div className="text-sm">
-              <h2 className="m-0 mb-3 text-base font-semibold">Liên hệ hỗ trợ</h2>
-              <p className="my-0 mb-3 text-slate-300">Hỗ trợ tài khoản, tích hợp Google và yêu cầu về dữ liệu.</p>
-              <a className={`${footerLink} inline-flex max-w-full items-center gap-2 break-all`} href={`mailto:${supportEmail}`}>
-                <WorkspaceIcon name="/inbox" />
-                {supportEmail}
-              </a>
-            </div>
-          </div>
-          <div className="border-t border-white/15 py-5 text-xs text-slate-300">© {new Date().getFullYear()} HireFlow. Bảo lưu mọi quyền.</div>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-function LegalPage({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <PublicLayout>
-      <div className="border-b border-line bg-accent-soft">
-        <div className={`${container} py-9 sm:py-12`}>
-          <Link to="/" className="text-sm font-semibold text-accent no-underline hover:underline">← Trang chủ</Link>
-          <h1 lang="en" className="mb-0 mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
-        </div>
-      </div>
-      <div className={`${container} grid gap-6 py-8 lg:grid-cols-[13rem_1fr] lg:gap-12 lg:py-12`}>
-        <nav aria-label="Chính sách và dữ liệu" className="flex flex-wrap content-start gap-1 self-start rounded-xl border border-line bg-canvas p-2 lg:grid">
-          {policyLinks.map(([path, label]) => (
-            <NavLink key={path} to={path} className={({ isActive }) =>
-              `rounded-lg px-3 py-2 text-sm font-semibold no-underline ${isActive ? "bg-accent-soft text-accent" : "text-muted hover:bg-white hover:text-ink"}`
-            }>{label}</NavLink>
-          ))}
-        </nav>
-        <article lang="en" className="min-w-0 max-w-3xl leading-relaxed text-slate-700 [&_a]:break-words [&_a]:text-accent [&_h2]:mb-2 [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-ink [&_p]:my-3 [&>p:first-child]:mt-0">
-          {children}
-        </article>
-      </div>
-    </PublicLayout>
-  );
-}
 
 export function PrivacyPage() {
   return (
