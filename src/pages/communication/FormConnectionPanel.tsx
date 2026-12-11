@@ -1,11 +1,13 @@
 import { useForms } from "./useForms";
-import { Button, Field, Panel, Select } from "../../components/ui";
+import { Button, Field, Select } from "../../components/ui";
+import { Section } from "../../components/erp";
 
 export function FormConnectionPanel({ model }: { model: ReturnType<typeof useForms>["connection"] }) {
   const { a, url, setUrl, inspectedForm, mode, setMode, jobQuestion, setJobQuestion, questions, choices, inspectForm, connectForm, availableJobs } = model;
 
   return (
-    <Panel title="Kết nối Google Forms">
+    <Section title="Kết nối Google Forms">
+      <div className="pt-4">
       <p className="m-0 mt-1 wrap-anywhere text-sm text-muted">
         Dán đường dẫn chỉnh sửa để đọc câu hỏi và chọn vị trí tuyển dụng.
       </p>
@@ -101,6 +103,7 @@ export function FormConnectionPanel({ model }: { model: ReturnType<typeof useFor
           </Button>
         </form>
       )}
-    </Panel>
+      </div>
+    </Section>
   );
 }

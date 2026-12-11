@@ -1,13 +1,15 @@
 import { useForms } from "./useForms";
 import { Link } from "react-router-dom";
 import { list, fmt } from "../../lib/format";
-import { Button, Data, Field, Panel, Pill, Pagination } from "../../components/ui";
+import { Button, Data, Field, Pill, Pagination } from "../../components/ui";
+import { Section } from "../../components/erp";
 
 export function ConnectedFormsPanel({ model }: { model: ReturnType<typeof useForms>["connectedForms"] }) {
   const { q, search, setPage, recordCount, filteredCount, currentPage, pages, pageRecords, busy, changeSearch, copyLink, disconnectForm } = model;
 
   return (
-    <Panel title="Biểu mẫu của bạn">
+    <Section title="Biểu mẫu của bạn">
+      <div className="pt-4">
       <Data q={q}>
         {() => (
           <>
@@ -82,6 +84,7 @@ export function ConnectedFormsPanel({ model }: { model: ReturnType<typeof useFor
           </>
         )}
       </Data>
-    </Panel>
+      </div>
+    </Section>
   );
 }
