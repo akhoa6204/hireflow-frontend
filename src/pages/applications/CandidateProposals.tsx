@@ -1,4 +1,5 @@
 import { displayLabel } from "../../lib/labels";
+import { Section } from "../../components/erp";
 import { Button, Field, Pill, Select } from "../../components/ui";
 import type { Row } from "../../services/types";
 
@@ -19,18 +20,23 @@ export function CandidateProposals({
   ) => void;
 }) {
   return (
-    <section className="mt-5 border-t border-line pt-4">
-      <h3 className="mb-3 text-sm font-semibold">Đề xuất tuyển dụng</h3>
+    <Section title="Đề xuất tuyển dụng">
       {proposals.length === 0 && (
-        <p className="text-sm text-muted">
+        <p className="m-0 py-3 text-sm text-muted">
           Chưa có đề xuất. Đề nghị tuyển dụng cần trưởng nhóm duyệt.
         </p>
       )}
       {proposals.map((p) => (
         <div className="border-b border-line py-3 px-0" key={p.id}>
-          <strong>{displayLabel(p.proposedStatus)}</strong>{" "}
-          <Pill v={p.status} />
-          <p className="my-[0.45rem] mx-0">{p.reason}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="text-ink">{displayLabel(p.proposedStatus)}</strong>
+            <Pill v={p.status} />
+          </div>
+          <p className="m-0 mt-1 text-xs text-muted">
+            {p.proposer?.fullName}
+            {p.reviewer?.fullName && ` · Duyệt bởi ${p.reviewer.fullName}`}
+          </p>
+          {p.reason && <p className="m-0 mt-1 text-sm text-ink">{p.reason}</p>}
           {isLead &&
             p.status === "PENDING" &&
             (p.proposedStatus === "OFFER"
@@ -63,6 +69,6 @@ export function CandidateProposals({
             )}
         </div>
       ))}
-    </section>
+    </Section>
   );
 }
