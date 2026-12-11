@@ -20,7 +20,7 @@ export function Autocomplete({
   return (
     <label className="flex flex-col gap-[0.3rem] text-[0.875rem] font-[650] [&:has(input[type=checkbox])]:flex-row [&:has(input[type=checkbox])]:items-center">
       {label}
-      <input {...props} list={id} className={["font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink [&[type=checkbox]]:w-auto [&[type=checkbox]]:accent-accent [&[type=range]]:accent-accent [&[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2", props.className].filter(Boolean).join(" ")} />
+      <input {...props} list={id} className={["font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none bg-white text-ink [&[type=checkbox]]:w-auto [&[type=checkbox]]:accent-accent [&[type=range]]:accent-accent [&[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2", props.className].filter(Boolean).join(" ")} />
       <datalist id={id}>
         {suggestions.map((value) => (
           <option key={value} value={value} />
@@ -68,7 +68,7 @@ export function TransferList({
                   ? [...current, option.value]
                   : current.filter((id) => id !== option.value),
               );
-            }} className="font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink [&[type=checkbox]]:w-auto [&[type=checkbox]]:accent-accent [&[type=range]]:accent-accent [&[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2"
+            }} className="font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none bg-white text-ink [&[type=checkbox]]:w-auto [&[type=checkbox]]:accent-accent [&[type=range]]:accent-accent [&[type=range]]:px-0 focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2"
           />
           {option.label}
         </label>

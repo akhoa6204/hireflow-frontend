@@ -36,7 +36,7 @@ export function TextareaAutosize({
         onChange?.(event);
       }}
       className={[
-        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] bg-white text-ink min-h-24 resize-y focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
+        "font-[inherit] min-w-0 w-full py-[0.55rem] px-[0.7rem] border border-[#c8d4e0] rounded-[0.55rem] in-[.erp]:rounded-none bg-white text-ink min-h-24 resize-y focus-visible:outline-3 focus-visible:outline-[#2d92ad] focus-visible:outline-offset-2",
         props.className,
       ]
         .filter(Boolean)

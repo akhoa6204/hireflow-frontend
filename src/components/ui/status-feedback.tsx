@@ -19,7 +19,7 @@ export function Alert({
 }) {
   return (
     <div
-      className={`rounded-[0.55rem] py-[0.65rem] px-[0.85rem] wrap-anywhere ${alertTone[tone]}`}
+      className={`rounded-[0.55rem] in-[.erp]:rounded-none py-[0.65rem] px-[0.85rem] wrap-anywhere ${alertTone[tone]}`}
       role={tone === "error" ? "alert" : "status"}
     >
       {children}
