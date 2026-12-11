@@ -22,3 +22,4 @@ coverage/
 !/test/landing.test.tsx
 !/test/public-pages.test.tsx
 !/test/dashboard.test.tsx
+!/test/jobs.test.tsx

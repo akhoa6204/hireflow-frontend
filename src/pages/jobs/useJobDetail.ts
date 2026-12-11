@@ -40,6 +40,8 @@ export function useJobDetail() {
     creating,
     canCreate: admin || u.role === "HR_LEAD",
     admin,
+    lead: u.role === "HR_LEAD",
+    groupId: u.groupId ?? null,
     actorId: u.id,
     transitionJob,
     allocation: { options, groups },
