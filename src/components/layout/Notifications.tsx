@@ -107,7 +107,7 @@ export function Notifications({
         {count > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-2 -top-2 rounded-full bg-accent px-1.5 text-[10px] leading-4 text-white"
+            className="absolute -right-2 -top-2 bg-[#c2410c] px-1.5 text-[10px] leading-4 text-white"
           >
             {count > 99 ? "99+" : count}
           </span>
@@ -118,7 +118,7 @@ export function Notifications({
           <section
             id={menuId}
             aria-label="Thông báo"
-            className="rounded-xl border border-line bg-surface p-3 shadow-lg sm:p-4"
+            className="border border-ink bg-surface p-3 shadow-lg sm:p-4"
           >
             <h2 className="m-0 mb-3 text-base font-bold text-ink">Thông báo</h2>
             <Data q={query}>
@@ -150,7 +150,7 @@ export function Notifications({
                               markRead([item.id]);
                               setOpen(false);
                             }}
-                            className={`block wrap-break-word rounded-lg border border-line p-3 text-ink no-underline hover:border-accent ${seen.has(item.id) ? "bg-surface" : "bg-accent-soft"}`}
+                            className={`block wrap-break-word border border-line p-3 text-ink no-underline hover:border-accent ${seen.has(item.id) ? "bg-surface" : "bg-accent-soft"}`}
                           >
                             <strong className="block text-sm">
                               {item.title}
