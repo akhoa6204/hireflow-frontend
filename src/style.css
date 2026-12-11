@@ -19,7 +19,7 @@
   --color-sidebar: #102536;
   --radius-panel: 1rem;
   --shadow-panel: 0 1px 2px #10253608;
-  --spacing-sidebar: 15.5rem;
+  --spacing-sidebar: 15rem;
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --animate-ui-spin: ui-spin 900ms linear infinite;
   --animate-ui-pulse: ui-pulse 1.5s ease-in-out infinite alternate;
