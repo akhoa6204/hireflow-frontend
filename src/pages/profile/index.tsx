@@ -7,11 +7,15 @@ import { useProfile } from "./useProfile";
 export function Profile() {
   const model = useProfile();
   return (
-    <div className="mx-auto grid max-w-5xl gap-5">
+    <div className="grid gap-6">
       <ProfileHeader model={model} />
-      {model.canConnect && <GoogleConnectionPanel model={model} />}
-      <PersonalInfoPanel model={model} />
-      <PasswordPanel model={model} />
+      <div className={`grid items-start gap-6 ${model.canConnect ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "max-w-3xl"}`}>
+        {model.canConnect && <GoogleConnectionPanel model={model} />}
+        <div className="grid gap-6">
+          <PersonalInfoPanel model={model} />
+          <PasswordPanel model={model} />
+        </div>
+      </div>
     </div>
   );
 }
