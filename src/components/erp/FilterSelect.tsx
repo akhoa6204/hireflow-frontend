@@ -4,11 +4,13 @@ export function FilterSelect({
   value,
   options,
   onChange,
+  emptyLabel = "Tất cả",
 }: {
   label: string;
   value: string;
   options: [string, string][];
   onChange: (value: string) => void;
+  emptyLabel?: string;
 }) {
   return (
     <label className="inline-flex min-h-9 items-center gap-1.5 border border-line bg-white px-3 text-sm text-muted focus-within:outline-2 focus-within:outline-accent">
@@ -18,7 +20,7 @@ export function FilterSelect({
         onChange={(event) => onChange(event.target.value)}
         className="min-w-0 cursor-pointer appearance-none border-0 bg-transparent pr-1 font-semibold text-ink outline-none"
       >
-        <option value="">Tất cả</option>
+        <option value="">{emptyLabel}</option>
         {options.map(([key, text]) => (
           <option key={key} value={key}>{text}</option>
         ))}
