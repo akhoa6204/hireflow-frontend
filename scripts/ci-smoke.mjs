@@ -92,6 +92,12 @@ try {
   await signedIn.goto(origin);
   await signedIn.waitForURL("**/dashboard");
   assert.equal(await signedIn.getByRole("heading", { name: "Nhận. Lọc. Hẹn. Chốt." }).count(), 0);
+  await signedIn.setViewportSize({ width: 390, height: 844 });
+  const quickNav = signedIn.getByRole("navigation", { name: "Điều hướng nhanh" });
+  await quickNav.waitFor();
+  assert.equal(await quickNav.getByRole("link", { name: "Cấu hình" }).count(), 1);
+  assert.equal(await signedIn.evaluate(() => document.documentElement.scrollWidth), 390);
+  await signedIn.setViewportSize({ width: 1280, height: 800 });
   await signedIn.goto(origin + "/login");
   await signedIn.waitForURL("**/dashboard");
   await signedIn.goto(origin + "/privacy");
