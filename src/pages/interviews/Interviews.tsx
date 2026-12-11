@@ -4,7 +4,8 @@ import { RescheduleInterviewDialog } from "./RescheduleInterviewDialog";
 import { InterviewDetailActions, InterviewDetails } from "./InterviewDetails";
 import { useInterviews } from "./useInterviews";
 import { list } from "../../lib/format";
-import { Button, Data, Dialog, Head, Pagination } from "../../components/ui";
+import { Button, Data, Dialog, Pagination } from "../../components/ui";
+import { WeekView } from "./WeekView";
 export function Interviews() {
   const model = useInterviews();
   const {
@@ -28,10 +29,23 @@ export function Interviews() {
 
   return (
     <>
-      <Head title="Lịch phỏng vấn" sub="Lịch phỏng vấn và đánh giá" />
-
       <InterviewToolbar model={model} />
-      {view === "calendar" ? (
+      <div className="mt-5" />
+      {view === "week" ? (
+        <Data q={model.weekly}>
+          {(data) => (
+            <WeekView
+              rows={list(data)}
+              start={model.week}
+              focus={model.focus}
+              onFocus={model.setFocus}
+              user={u}
+              action={a}
+              onEdit={editInterview}
+            />
+          )}
+        </Data>
+      ) : view === "calendar" ? (
         <InterviewCalendarPanel model={model} />
       ) : (
         <Data q={result}>
