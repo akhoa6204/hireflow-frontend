@@ -19,3 +19,4 @@ coverage/
 !/test/
 /test/*
 !/test/workspace.test.tsx
+!/test/landing.test.tsx

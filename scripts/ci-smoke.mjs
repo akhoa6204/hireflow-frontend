@@ -41,7 +41,7 @@ try {
   await page.getByRole("main").waitFor();
   assert.equal(new URL(page.url()).pathname, "/feedback");
   await page.goto(origin);
-  await page.getByRole("heading", { name: "Quản lý tuyển dụng với HireFlow" }).waitFor();
+  await page.getByRole("heading", { name: "Nhận. Lọc. Hẹn. Chốt." }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   assert.equal(await page.getByRole("link", { name: "Đăng nhập", exact: true }).getAttribute("href"), "/login");
   await page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy", exact: true }).click();
@@ -57,19 +57,18 @@ try {
   assert.match(deletionLink, /^mailto:khoaanh662004@gmail\.com\?/);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(origin);
-  await page.getByRole("figure").waitFor();
-  const logos = page.locator('#google-tools img, figure img');
+  await page.getByRole("heading", { name: "Nhận. Lọc. Hẹn. Chốt." }).waitFor();
+  const logos = page.locator("main img");
   await logos.evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
-  assert.equal(await page.locator("#google-tools article").count(), 3);
-  assert.equal(await page.getByRole("link", { name: "Xem tích hợp Google" }).count(), 0);
-  const orbit = page.locator("figure .integration-tool");
-  assert.equal(await orbit.count(), 5);
-  assert.equal(await orbit.first().evaluate((node) => getComputedStyle(node).animationIterationCount), "infinite");
-  assert.equal(await page.getByRole("figure").getByRole("button").count(), 0);
+  assert.equal(await page.locator("#du-lieu dt").count(), 5);
+  assert.equal(await page.locator("#du-lieu dt img").count(), 5);
+  for (const id of ["nhan", "loc", "hen", "chot"]) assert.equal(await page.locator(`#${id}`).count(), 1);
+  const loginLinks = page.getByRole("link", { name: /Vào không gian làm việc/ });
+  assert.equal(await loginLinks.count(), 2);
+  for (const href of await loginLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href")))) assert.equal(href, "/login");
   const footer = page.getByRole("contentinfo");
-  await footer.getByRole("navigation", { name: "Sản phẩm" }).waitFor();
   await footer.getByRole("navigation", { name: "Chính sách" }).waitFor();
-  await footer.getByRole("heading", { name: "Liên hệ hỗ trợ" }).waitFor();
+  assert.match(await footer.getByRole("link", { name: "Hỗ trợ" }).getAttribute("href"), /^mailto:/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1440);
   const signedIn = await browser.newPage();
   await signedIn.route("**/api/v1/**", (route) => {
@@ -92,7 +91,7 @@ try {
   });
   await signedIn.goto(origin);
   await signedIn.waitForURL("**/dashboard");
-  assert.equal(await signedIn.getByRole("heading", { name: "Quản lý tuyển dụng với HireFlow" }).count(), 0);
+  assert.equal(await signedIn.getByRole("heading", { name: "Nhận. Lọc. Hẹn. Chốt." }).count(), 0);
   await signedIn.goto(origin + "/login");
   await signedIn.waitForURL("**/dashboard");
   await signedIn.goto(origin + "/privacy");

@@ -4,7 +4,8 @@ import { Route, Routes } from "react-router-dom";
 import { Login, PublicForm } from "../pages/auth";
 import { WorkspaceLayout } from "../components/layout/WorkspaceLayout";
 import { ProtectedRoute } from "./ProtectedRoute";
-import { DataDeletionPage, LandingPage, PrivacyPage, TermsPage } from "../pages/public/PublicSite";
+import { DataDeletionPage, PrivacyPage, TermsPage } from "../pages/public/PublicSite";
+import { LandingPage } from "../pages/public/landing";
 import { PublicRoute } from "./PublicRoute";
 
 const NotFound = lazy(() => import("../pages/not-found"));
