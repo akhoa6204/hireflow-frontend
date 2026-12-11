@@ -48,6 +48,7 @@ export function useUsers() {
     q,
     page: paged.page,
     pages: paged.pages,
+    total: paged.total,
     setPage: paged.setPage,
     filters,
     setFilter,

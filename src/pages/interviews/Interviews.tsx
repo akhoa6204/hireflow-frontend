@@ -20,6 +20,7 @@ export function Interviews() {
     result,
     page,
     pages,
+    total,
     setPage,
     interviewDetail,
     selectedInterview,
@@ -66,7 +67,7 @@ export function Interviews() {
                   Không tìm thấy lịch phỏng vấn.
                 </p>
               )}
-              <Pagination page={page} pages={pages} onChange={setPage} />
+              <Pagination page={page} pages={pages} total={total} onChange={setPage} />
             </>
           )}
         </Data>

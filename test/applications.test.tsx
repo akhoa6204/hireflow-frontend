@@ -23,7 +23,7 @@ function renderTable(rows: ReturnType<typeof row>[], lead = false) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
-        <ApplicationTable rows={rows} total={rows.length} page={1} lead={lead} actorId="me" owners={[["r1", "Minh Trần"]]} detailState={{}} />
+        <ApplicationTable rows={rows} lead={lead} actorId="me" owners={[["r1", "Minh Trần"]]} detailState={{}} />
       </MemoryRouter>
     </QueryClientProvider>,
   );

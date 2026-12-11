@@ -159,7 +159,7 @@ export function Jobs() {
             />
           )}
         </Data>
-        {model.pages > 1 && <Pagination page={model.page} pages={model.pages} onChange={model.setPage} />}
+        {model.pages > 1 && <Pagination page={model.page} pages={model.pages} total={model.total} onChange={model.setPage} />}
         {user.role === "HR_LEAD" && (
           <p className="m-0 bg-sky-50 px-4 py-3 text-sm text-sky-900">
             Trưởng nhóm giao vị trí cho chuyên viên trong nhóm. Mở một vị trí để xem và giao lại người phụ trách.

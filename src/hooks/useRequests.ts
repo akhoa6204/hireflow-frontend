@@ -39,7 +39,7 @@ export function usePagedData(
   useEffect(() => {
     if (typeof total === "number" && page > pages) setPage(pages);
   }, [page, pages, total]);
-  return { result, page, pages, setPage };
+  return { result, page, pages, setPage, total };
 }
 
 export function useAction() {

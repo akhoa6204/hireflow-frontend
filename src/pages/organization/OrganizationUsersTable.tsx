@@ -127,7 +127,7 @@ export function OrganizationUsersTable({ model }: { model: ReturnType<typeof use
           );
         }}
       </Data>
-      {model.pages > 1 && <Pagination page={model.page} pages={model.pages} onChange={model.setPage} />}
+      {model.pages > 1 && <Pagination page={model.page} pages={model.pages} total={model.total} onChange={model.setPage} />}
       <ConfirmActionDialog
         open={Boolean(pending)}
         title="Vô hiệu hóa tài khoản?"

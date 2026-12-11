@@ -14,6 +14,7 @@ export function useInboxReview() {
     page,
     pages,
     setPage,
+    total,
   } = usePagedData(
     "/intakes",
     { pendingOnly: "true" },
@@ -83,6 +84,7 @@ export function useInboxReview() {
     changeTab,
     q,
     page,
+    total,
     pages,
     changePage,
     a,

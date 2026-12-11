@@ -32,16 +32,12 @@ type Bulk = { kind: "stage"; to: string } | { kind: "owner"; to: string } | { ki
 
 export function ApplicationTable({
   rows,
-  total,
-  page,
   lead,
   actorId,
   owners,
   detailState,
 }: {
   rows: Row[];
-  total?: number;
-  page: number;
   lead: boolean;
   actorId: string;
   owners: [string, string][];
@@ -90,7 +86,6 @@ export function ApplicationTable({
 
   const toggle = (id: string, on: boolean) =>
     setSelected((current) => (on ? [...new Set([...current, id])] : current.filter((item) => item !== id)));
-  const start = (page - 1) * 20 + 1;
 
   return (
     <div className="grid gap-3">
@@ -222,11 +217,6 @@ export function ApplicationTable({
           </tbody>
         </table>
       </div>
-      {typeof total === "number" && (
-        <p className="m-0 text-sm text-muted">
-          Hiển thị {start}–{start + rows.length - 1} trong {total.toLocaleString("vi-VN")}
-        </p>
-      )}
 
       {pending && (
         <ConfirmActionDialog

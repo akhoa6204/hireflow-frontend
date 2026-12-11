@@ -32,7 +32,7 @@ function RevokeButton({ row, onRevoke }: { row: Row; onRevoke: (id: string) => v
 }
 
 export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent> }) {
-  const { q, filterJobOptions, applyFilters, page, pages, setPage, setPendingRevokeId } = model;
+  const { q, filterJobOptions, applyFilters, page, pages, total: pagedTotal, setPage, setPendingRevokeId } = model;
 
   return (
     <div className="grid gap-4">
@@ -129,7 +129,7 @@ export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent
           );
         }}
       </Data>
-      {pages > 1 && <Pagination page={page} pages={pages} onChange={setPage} />}
+      {pages > 1 && <Pagination page={page} pages={pages} total={pagedTotal} onChange={setPage} />}
     </div>
   );
 }

@@ -23,7 +23,7 @@ export function intakeTitle(row: Row) {
 }
 
 export function IntakeQueuePanel({ model }: { model: ReturnType<typeof useInboxReview> }) {
-  const { q, page, pages, selected, setSelected, changePage } = model;
+  const { q, page, pages, total, selected, setSelected, changePage } = model;
 
   return (
     <Section title="Hồ sơ tiếp nhận">
@@ -62,7 +62,7 @@ export function IntakeQueuePanel({ model }: { model: ReturnType<typeof useInboxR
       </Data>
       {pages > 1 && (
         <div className="mt-4">
-          <Pagination page={page} pages={pages} onChange={changePage} />
+          <Pagination page={page} pages={pages} total={total} onChange={changePage} />
         </div>
       )}
     </Section>
