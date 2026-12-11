@@ -1,16 +1,18 @@
 import { useId, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useApplicationDetail } from "./useApplicationDetail";
-import { CandidateHistory } from "./CandidateHistory";
 import { CandidateInterviewForm } from "./CandidateInterviewForm";
 import { CandidateProposals } from "./CandidateProposals";
-import { CandidatePipeline } from "./CandidatePipeline";
 import { CandidateCustomAnswers } from "./CandidateCustomAnswers";
-import { CandidateIntakeSources } from "./CandidateIntakeSources";
-import { CandidateInterviewFeedback } from "./CandidateInterviewFeedback";
-import { CandidateProfile } from "./CandidateProfile";
 import { ApplicationEmail } from "./ApplicationEmail";
-import { CandidateHeader } from "./CandidateHeader";
+import { CandidateActivity } from "./CandidateActivity";
+import { CandidateScorecard } from "./CandidateScorecard";
+import { CandidateSidebar } from "./CandidateSidebar";
+import { StageStepper } from "./StageStepper";
+import { date, initials } from "./candidate-format";
+import { Eyebrow } from "../../components/erp";
+import { displayLabel } from "../../lib/labels";
+import type { Row } from "../../services/types";
 import { ManualApplication } from "./manual-application";
 import { stageLabels } from "./stages";
 import { api } from "../../services/http";
@@ -39,7 +41,7 @@ function HeaderButton({
       aria-label={label}
       aria-expanded={expanded}
       disabled={disabled}
-      className="inline-grid size-9 cursor-pointer place-items-center rounded-md border border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+      className="inline-grid size-9 cursor-pointer place-items-center border border-solid border-line bg-white text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
       onClick={onClick}
     >
       <WorkspaceIcon name={icon} />
@@ -194,20 +196,65 @@ function CandidateEditor() {
           </>
         );
 
+        const interviewers = list(r.schedule).reduce(
+          (sum: number, interview: Row) => sum + list(interview.attendees).filter((person: Row) => person.type === "INTERVIEWER").length,
+          0,
+        );
+        const canReject = edit && pipeline.options.includes("REJECTED");
         return (
-          <>
-            <CandidateHeader
+          <div className="grid gap-5">
+            <header className="flex flex-wrap items-start justify-between gap-4 border-b border-ink pb-5">
+              <div className="flex min-w-0 items-start gap-4">
+                <span aria-hidden="true" className="hidden size-14 shrink-0 place-items-center bg-slate-100 font-mono text-lg font-bold text-ink sm:grid">
+                  {initials(r.candidate?.fullName)}
+                </span>
+                <div className="min-w-0">
+                  <Eyebrow>Hồ sơ ứng viên · {stageLabels[r.status]}</Eyebrow>
+                  <h1 className="m-0 mt-1 break-words text-2xl font-bold tracking-tight text-ink sm:text-3xl">{r.candidate?.fullName}</h1>
+                  <p className="m-0 mt-1 text-sm text-ink">
+                    <strong>{r.job?.title}</strong> · {r.job?.code}
+                    <span className="text-muted"> · Nguồn: {displayLabel(list(r.intakes).at(-1)?.source ?? "MANUAL")}</span>
+                  </p>
+                  <p className="m-0 text-sm text-muted">
+                    Nộp {date(r.createdAt)} · Phụ trách: {r.owner?.fullName ?? "—"}
+                    {r.status === "REJECTED" && inTalentPool && <span className="ml-2 bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Tiềm năng</span>}
+                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">{actions}</div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(edit || canContactTalent) && (
+                  <button type="button" disabled={a.busy} onClick={() => setDialog("email")} className="min-h-10 border border-solid border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-canvas">
+                    Gửi email
+                  </button>
+                )}
+                {edit && r.status === "INTERVIEW" && (
+                  <button type="button" disabled={a.busy} onClick={() => setDialog("interview")} className="min-h-10 border border-solid border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-canvas">
+                    Đặt lịch phỏng vấn
+                  </button>
+                )}
+                {canReject && (
+                  <button type="button" disabled={a.busy} onClick={() => pipeline.setTarget(pipeline.target === "REJECTED" ? "" : "REJECTED")} aria-pressed={pipeline.target === "REJECTED"} className="min-h-10 border border-solid border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 aria-pressed:bg-red-50">
+                    Từ chối
+                  </button>
+                )}
+                {edit && model.dirty && (
+                  <button type="button" disabled={a.busy} onClick={model.saveChanges} className="min-h-10 border-0 bg-ink px-4 text-sm font-semibold text-white hover:bg-accent disabled:opacity-60">
+                    Lưu thay đổi
+                  </button>
+                )}
+              </div>
+            </header>
+            <StageStepper
               application={r}
               available={edit ? pipeline.options : []}
               target={pipeline.target}
-              actions={actions}
               onSelect={(stage) => {
-                if (!a.busy)
-                  pipeline.setTarget(stage === pipeline.target ? "" : stage);
+                if (!a.busy) pipeline.setTarget(stage === pipeline.target ? "" : stage);
               }}
             />
             {pipeline.target && (
-              <div className="mb-4 grid gap-3 rounded-lg border border-line bg-surface px-4 py-3">
+              <div className="grid gap-3 border border-ink bg-white px-4 py-3">
                 <p className="m-0 text-sm text-muted" role="status">
                   {pipeline.isProposal ? (
                     "Sẽ gửi đề nghị tuyển dụng để trưởng nhóm duyệt khi lưu."
@@ -223,39 +270,30 @@ function CandidateEditor() {
                 </label>
               </div>
             )}
-            <CandidateProfile
-              r={r}
-              edit={edit}
-              busy={a.busy}
-              profile={model.profile}
-              onChange={model.updateProfile}
-            >
-              {latestAnswers.size > 0 && (
-                <CandidateCustomAnswers answers={latestAnswers} />
-              )}
-            </CandidateProfile>
-            <CandidatePipeline
-              transferOptions={transferOptions}
-              owner={model.ownerDraft}
-              onOwnerChange={model.setOwnerDraft}
-              busy={a.busy}
-            >
-              {showRecruitmentActions && (
-                <CandidateProposals
-                  proposals={list(r.proposals)}
-                  applicationStatus={r.status}
-                  isLead={isLead}
-                  busy={a.busy}
-                  reviewProposal={reviewProposal}
-                />
-              )}
-              <CandidateHistory
-                entries={list(r.histories)}
-                separated={showRecruitmentActions}
+            <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_19rem]">
+              <CandidateSidebar r={r} edit={edit} busy={a.busy} model={model} transferOptions={transferOptions}>
+                {latestAnswers.size > 0 && <CandidateCustomAnswers answers={latestAnswers} />}
+              </CandidateSidebar>
+              <CandidateActivity
+                r={r}
+                canNote={edit}
+                busy={a.busy}
+                onNote={model.addNote}
+                onEmail={edit || canContactTalent ? () => setDialog("email") : undefined}
               />
-            </CandidatePipeline>
-            <CandidateInterviewFeedback interviews={list(r.interviews)} />
-            <CandidateIntakeSources intakes={list(r.intakes)} />
+              <div className="grid content-start gap-6 lg:col-span-2 xl:col-span-1">
+                {showRecruitmentActions && (
+                  <CandidateProposals
+                    proposals={list(r.proposals)}
+                    applicationStatus={r.status}
+                    isLead={isLead}
+                    busy={a.busy}
+                    reviewProposal={reviewProposal}
+                  />
+                )}
+                <CandidateScorecard interviews={list(r.interviews)} interviewers={interviewers} />
+              </div>
+            </div>
 
             {dialog === "interview" && edit && r.status === "INTERVIEW" && (
               <CandidateInterviewForm
@@ -355,7 +393,7 @@ function CandidateEditor() {
               Các chỉnh sửa chưa lưu sẽ bị mất khi bạn quay về danh sách ứng
               viên.
             </ConfirmActionDialog>
-          </>
+          </div>
         );
       }}
     </Data>
