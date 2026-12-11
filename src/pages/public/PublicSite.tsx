@@ -1,13 +1,12 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import "./integration-motion.css";
 import { WorkspaceIcon } from "../../components/layout/WorkspaceIcon";
 
-const supportEmail = "khoaanh662004@gmail.com";
+export const supportEmail = "khoaanh662004@gmail.com";
 const deletionEmail = `mailto:${supportEmail}?subject=HireFlow%20data%20deletion%20request`;
 export const googlePermissionsUrl = "https://myaccount.google.com/connections";
 
-const policyLinks = [
+export const policyLinks = [
   ["/privacy", "Privacy Policy"],
   ["/terms", "Terms of Service"],
   ["/data-deletion", "Yêu cầu xóa dữ liệu"],
@@ -16,11 +15,16 @@ const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
 const primaryAction = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white no-underline hover:bg-accent-hover";
 const footerLink = "w-fit text-slate-300 no-underline hover:text-white hover:underline";
 
-export function PublicLayout({ children }: { children: ReactNode }) {
+export function useScrollTopOnNavigate() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (!hash) window.scrollTo(0, 0);
   }, [pathname, hash]);
+  return pathname;
+}
+
+export function PublicLayout({ children }: { children: ReactNode }) {
+  const pathname = useScrollTopOnNavigate();
 
   return (
     <div className="flex min-h-dvh flex-col bg-white text-ink">
@@ -66,107 +70,6 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
       </footer>
     </div>
-  );
-}
-
-const integrations = [
-  { name: "Gmail", logos: ["gmail"], title: "Tiếp nhận hồ sơ qua email", purpose: "Xem thư và CV ứng tuyển, theo dõi phản hồi của ứng viên và gửi thư từ hộp thư đã kết nối." },
-  { name: "Google Forms và Drive", logos: ["forms", "drive"], title: "Nhập hồ sơ từ biểu mẫu", purpose: "Đồng bộ câu trả lời từ biểu mẫu tuyển dụng đã chọn và đọc CV Drive được đính kèm." },
-  { name: "Google Calendar và Meet", logos: ["calendar", "meet"], title: "Điều phối lịch phỏng vấn", purpose: "Tạo và cập nhật lịch phỏng vấn, tạo link Google Meet cho buổi phỏng vấn trực tuyến và đồng bộ phản hồi tham dự." },
-];
-
-const googleTools = [
-  { logo: "gmail", name: "Gmail" },
-  { logo: "forms", name: "Google Forms" },
-  { logo: "drive", name: "Google Drive" },
-  { logo: "calendar", name: "Google Calendar" },
-  { logo: "meet", name: "Google Meet" },
-];
-
-function GoogleIntegrationFlow() {
-  const orbitFrame = "pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2";
-
-  return (
-    <figure
-      aria-label="Minh họa Gmail, Google Forms, Drive, Calendar và Meet kết nối với HireFlow"
-      className="relative isolate m-0 aspect-[10/7] min-w-0"
-    >
-      <div aria-hidden="true" className="absolute inset-[14%] rounded-full bg-emerald-200/60 blur-3xl" />
-      {googleTools.map(({ logo }, index) => (
-        <div
-          key={logo}
-          aria-hidden="true"
-          style={{ rotate: `${index * 72 - 28}deg` }}
-          className={`${orbitFrame} z-0`}
-        >
-          <div className="absolute inset-x-0 inset-y-[15%] rounded-[50%] ring-1 ring-accent/20" />
-        </div>
-      ))}
-      <div className="absolute left-1/2 top-1/2 z-10 grid aspect-square w-[23%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white shadow-xl ring-1 ring-accent/12">
-        <img src="/branding/hireflow-symbol.svg" alt="HireFlow" className="size-[68%]" />
-      </div>
-      {googleTools.map(({ logo, name }, index) => {
-        const angle = index * 72 - 28;
-        const phase = (index * 2) % googleTools.length;
-
-        return (
-          <div
-            key={logo}
-            style={{ rotate: `${angle}deg` }}
-            className={`${orbitFrame} z-20`}
-          >
-            <div
-              style={{
-                offsetRotate: `${-angle}deg`,
-                offsetDistance: `${phase * 20}%`,
-                animationDelay: `${phase * -4}s`,
-              }}
-              className="integration-tool absolute top-0 left-0 grid aspect-square w-[18%] place-items-center rounded-xl border border-white bg-white shadow-md ring-1 ring-accent/10 sm:rounded-2xl"
-            >
-              <img src={`/branding/google/${logo}.svg`} alt={name} className="size-[63%] object-contain" />
-            </div>
-          </div>
-        );
-      })}
-    </figure>
-  );
-}
-
-export function LandingPage() {
-  return (
-    <PublicLayout>
-      <section className="overflow-hidden border-b border-line bg-[radial-gradient(ellipse_at_top_right,#d9f3eb,transparent_68%),linear-gradient(145deg,#fff,#f3f9f7)]">
-        <div className={`${container} grid items-center gap-10 py-12 md:grid-cols-[1.08fr_1fr] md:gap-12 lg:py-24`}>
-          <div>
-            <h1 className="m-0 max-w-xl text-4xl leading-[1.12] font-bold tracking-tight lg:text-6xl">Quản lý tuyển dụng với <span className="text-accent">HireFlow</span></h1>
-            <p className="mb-6 mt-5 max-w-lg text-[1.05rem] leading-relaxed text-muted">Tiếp nhận hồ sơ, theo dõi ứng viên và điều phối lịch phỏng vấn trong cùng một không gian làm việc.</p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link to="/login" className={primaryAction}>Vào không gian làm việc <span aria-hidden="true">→</span></Link>
-            </div>
-          </div>
-          <GoogleIntegrationFlow />
-        </div>
-      </section>
-      <section id="google-tools" className={`${container} py-12 md:py-16`} aria-labelledby="google-tools-title">
-        <h2 id="google-tools-title" className="m-0 text-3xl font-bold tracking-tight">Kết nối công cụ Google</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {integrations.map(({ name, logos, title, purpose }) => (
-            <article key={name} className="rounded-2xl border border-line bg-white p-5 shadow-panel sm:p-6">
-              <div className="flex items-center gap-3 text-sm font-semibold text-accent">
-                <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-canvas px-2.5">
-                  {logos.map((logo) => (
-                    <img key={logo} src={`/branding/google/${logo}.svg`} alt="" width={22} height={22} className="size-[22px] object-contain" />
-                  ))}
-                </span>
-                {name}
-              </div>
-              <h3 className="mb-0 mt-4 text-lg font-bold">{title}</h3>
-              <p className="mb-0 mt-2 text-sm leading-relaxed text-muted">{purpose}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </PublicLayout>
   );
 }
 
