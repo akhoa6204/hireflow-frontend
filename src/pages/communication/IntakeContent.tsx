@@ -18,7 +18,7 @@ export function IntakeContent({ receipt }: { receipt: Row }) {
   return (
     <section
       aria-label={messageId ? "Email ứng tuyển" : "Thông tin ứng viên"}
-      className="my-4 grid gap-3 rounded-xl border border-line bg-canvas p-4"
+      className="my-4 grid gap-3 border border-line bg-canvas p-4"
     >
       <dl className="m-0 grid gap-1 text-sm">
         {name && (

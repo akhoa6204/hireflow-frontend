@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Button, Data, DataTable, Dialog, Panel, Pill } from "../../components/ui";
+import { Button, Data, DataTable, Dialog, Pill } from "../../components/ui";
+import { Section } from "../../components/erp";
 import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { useAction, useData } from "../../hooks/useRequests";
 import { fmt, list } from "../../lib/format";
@@ -17,14 +18,15 @@ export function FormCatalog({ admin }: { admin: boolean }) {
   const action = useAction();
 
   return (
-    <Panel title={admin ? "Biểu mẫu toàn công ty" : "Biểu mẫu của nhóm"}>
+    <Section title={admin ? "Biểu mẫu toàn công ty" : "Biểu mẫu của nhóm"}>
+      <div className="pt-4">
       <Data q={rows}>
         {(data) => (
           <>
             <DataTable rows={list(data)} columns={[
               ["Biểu mẫu", (item) => (
                 admin ? <Link className="font-semibold underline" to={`/forms/${item.id}`}>{item.title}</Link> :
-                  <button type="button" className="font-semibold underline" onClick={() => setSelected(item)}>
+                  <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-left font-semibold text-ink underline" onClick={() => setSelected(item)}>
                     {item.title}
                   </button>
               )],
@@ -70,6 +72,7 @@ export function FormCatalog({ admin }: { admin: boolean }) {
         }}>
         HireFlow sẽ dừng lấy phản hồi mới từ {disconnect?.title}. Biểu mẫu Google và hồ sơ đã nhập vẫn được giữ.
       </ConfirmActionDialog>
-    </Panel>
+      </div>
+    </Section>
   );
 }

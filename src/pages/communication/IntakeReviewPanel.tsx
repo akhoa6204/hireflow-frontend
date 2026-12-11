@@ -1,7 +1,9 @@
 import { IntakeContent } from "./IntakeContent";
 import { list } from "../../lib/format";
 import { displayLabel } from "../../lib/labels";
-import { Button, Panel, Pill, Select } from "../../components/ui";
+import { Button, Pill, Select } from "../../components/ui";
+import { EmptyRow, Section } from "../../components/erp";
+import { intakeTitle } from "./IntakeQueuePanel";
 import { DocumentActions } from "../applications/document-actions";
 import { AttachmentActions } from "./attachment-actions";
 
@@ -22,16 +24,20 @@ export function IntakeReviewPanel({ model }: { model: ReturnType<typeof useInbox
   } = model;
 
   return (
-    <Panel title="Chi tiết tiếp nhận">
+    <Section title="Chi tiết tiếp nhận">
+      <div className="pt-4">
       {r ? (
         <>
-          <h3 className="text-[1rem]">
-            {r.payload?.subject ||
-              r.payload?.person?.fullName ||
-              r.payload?.fullName ||
-              displayLabel(r.source)}
-          </h3>
-          <Pill v={r.status} />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="m-0 text-xl font-bold tracking-tight text-ink">{intakeTitle(r)}</h3>
+              <p className="m-0 mt-1 text-sm text-muted">
+                {displayLabel(r.source)}
+                {r.payload?.subject && intakeTitle(r) !== r.payload.subject ? ` · ${r.payload.subject}` : ""}
+              </p>
+            </div>
+            <Pill v={r.status} />
+          </div>
           {r.errorCode && (
             <p className="my-2 text-sm text-muted">
               Mã lỗi tiếp nhận: {r.errorCode}
@@ -84,9 +90,9 @@ export function IntakeReviewPanel({ model }: { model: ReturnType<typeof useInbox
               <form
                 key={r.id}
                 onSubmit={approve}
-                className="grid gap-4"
+                className="mt-5 grid gap-4 border-t border-ink pt-4"
               >
-                <p className="my-[0.45rem] mx-0">
+                <p className="m-0 text-sm">
                   Gợi ý:{" "}
                   {list(r.suggestedJobs)
                     .map((x) => x.title)
@@ -127,10 +133,9 @@ export function IntakeReviewPanel({ model }: { model: ReturnType<typeof useInbox
             )}
         </>
       ) : (
-        <p className="my-[0.45rem] mx-0 text-muted text-[0.9rem]">
-          Chọn một hồ sơ để xem chi tiết.
-        </p>
+        <EmptyRow>Chọn một hồ sơ ở danh sách để xem chi tiết và duyệt.</EmptyRow>
       )}
-    </Panel>
+      </div>
+    </Section>
   );
 }
