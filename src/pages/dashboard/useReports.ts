@@ -1,55 +1,47 @@
-import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useData } from "../../hooks/useRequests";
 import { list } from "../../lib/format";
+import { rangeBounds, type ReportRange } from "./report-range";
+import type { ReportData } from "./report-types";
 
-export function useReports() {
-  const navigate = useNavigate();
+const ranges: ReportRange[] = ["30d", "quarter", "year", "custom"];
+
+export function useReports(now = Date.now()) {
+  const user = useCurrentUser();
+  const [search, setSearch] = useSearchParams();
+  const range = (ranges.includes(search.get("range") as ReportRange) ? search.get("range") : "30d") as ReportRange;
+  const jobId = search.get("jobId") ?? "";
+  const custom = { from: search.get("from") ?? "", to: search.get("to") ?? "" };
+  const bounds = rangeBounds(range, now, custom);
+  const invalid = range === "custom" && Boolean(custom.from && custom.to && custom.from > custom.to);
+  const query = new URLSearchParams();
+  if (jobId) query.set("jobId", jobId);
+  if (bounds.from) query.set("from", bounds.from);
+  if (bounds.to) query.set("to", bounds.to);
+  const report = useData(`/reports/recruitment?${query}`, !invalid);
   const jobs = useData("/jobs?limit=100");
-  const [filters, setFilters] = useState("");
-  const [filterError, setFilterError] = useState("");
-  const q = useData(`/reports/recruitment?${filters}`, Boolean(filters));
 
-  function applyFilters(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const query = new URLSearchParams();
-    const jobId = fields.get("jobId");
-    const from = fields.get("from");
-    const to = fields.get("to");
-    if (!jobId && !from && !to) {
-      setFilterError("Chọn công việc hoặc ít nhất một mốc ngày.");
-      return;
+  function update(changes: Record<string, string>) {
+    const next = new URLSearchParams(search);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
     }
-    if (from && to && String(from) > String(to)) {
-      setFilterError("Ngày kết thúc phải từ ngày bắt đầu trở đi.");
-      return;
-    }
-    setFilterError("");
-    if (jobId) query.set("jobId", String(jobId));
-    if (from)
-      query.set(
-        "from",
-        new Date(`${from}T00:00:00+07:00`).toISOString(),
-      );
-    if (to)
-      query.set(
-        "to",
-        new Date(
-          new Date(`${to}T00:00:00+07:00`).valueOf() + 86_400_000,
-        ).toISOString(),
-      );
-    setFilters(query.toString());
-  }
-
-  function resetFilters() {
-    setFilters("");
-    setFilterError("");
+    setSearch(next, { replace: true });
   }
 
   return {
-    filters, q, filterError, applyFilters, resetFilters,
+    user,
+    range,
+    jobId,
+    custom,
+    bounds,
+    invalid,
+    report: report as typeof report & { data?: ReportData },
     jobOptions: list(jobs.data).map((job): [string, string] => [job.id, job.title]),
-    openJob: (jobId: string) => navigate(`/jobs/${jobId}`),
+    setRange: (value: ReportRange) => update({ range: value === "30d" ? "" : value }),
+    setJobId: (value: string) => update({ jobId: value }),
+    setCustom: (key: "from" | "to", value: string) => update({ [key]: value }),
   };
 }
