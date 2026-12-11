@@ -1,64 +1,40 @@
-const cell =
-  "inline-flex min-h-8 min-w-8 items-center justify-center border-y-0 border-r-0 border-l border-solid border-line bg-white px-2.5 text-sm font-semibold tabular-nums text-ink first:border-l-0 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-white aria-[current=page]:bg-ink aria-[current=page]:text-white";
+const step =
+  "inline-flex min-h-8 items-center gap-1 border border-solid border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-muted disabled:hover:bg-white";
 
+/**
+ * Previous/next pager from the ERP mockups: a range summary on the left and
+ * two step buttons on the right. Pass `total` to show "Hiển thị a–b trong N";
+ * otherwise the left side shows the page position.
+ */
 export function Pagination({
   page,
   pages,
   onChange,
+  total,
+  pageSize = 20,
 }: {
   page: number;
   pages: number;
   onChange: (page: number) => void;
+  total?: number;
+  pageSize?: number;
 }) {
   if (pages < 1) return null;
-  const visible = [
-    ...new Set(
-      [1, page - 1, page, page + 1, pages].filter(
-        (value) => value >= 1 && value <= pages,
-      ),
-    ),
-  ].sort((a, b) => a - b);
+  const first = (page - 1) * pageSize + 1;
+  const last = typeof total === "number" ? Math.min(page * pageSize, total) : 0;
   return (
-    <nav aria-label="Phân trang" className="flex">
-      <div className="inline-flex border border-solid border-line">
-        <button
-          type="button"
-          className={cell}
-          disabled={page <= 1}
-          onClick={() => onChange(page - 1)}
-        >
-          ‹ Trước
+    <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-between gap-3">
+      <p className="m-0 text-xs text-muted" aria-live="polite">
+        {typeof total === "number"
+          ? `Hiển thị ${first.toLocaleString("vi-VN")}–${last.toLocaleString("vi-VN")} trong ${total.toLocaleString("vi-VN")}`
+          : `Trang ${page} / ${pages}`}
+      </p>
+      <div className="flex gap-2">
+        <button type="button" className={step} disabled={page <= 1} onClick={() => onChange(page - 1)}>
+          <span aria-hidden="true">←</span> Trước
         </button>
-        {visible.flatMap((value, index) => [
-          ...(index > 0 && value - visible[index - 1] > 1
-            ? [
-                <span
-                  key={`gap-${value}`}
-                  aria-hidden="true"
-                  className="inline-flex min-w-8 items-center justify-center border-l border-solid border-line text-sm text-muted"
-                >
-                  …
-                </span>,
-              ]
-            : []),
-          <button
-            key={value}
-            type="button"
-            className={cell}
-            aria-current={page === value ? "page" : undefined}
-            aria-label={`Trang ${value}`}
-            onClick={() => onChange(value)}
-          >
-            {value}
-          </button>,
-        ])}
-        <button
-          type="button"
-          className={cell}
-          disabled={page >= pages}
-          onClick={() => onChange(page + 1)}
-        >
-          Sau ›
+        <button type="button" className={step} disabled={page >= pages} onClick={() => onChange(page + 1)}>
+          Sau <span aria-hidden="true">→</span>
         </button>
       </div>
     </nav>

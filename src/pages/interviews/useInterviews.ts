@@ -44,7 +44,7 @@ export function useInterviews() {
   const jobs = useData("/jobs?limit=100&status=OPEN");
   const people = useData("/users?limit=100", u.role !== "RECRUITER");
   const calendar = useData(`/interviews?${calendarQuery}`, view === "calendar");
-  const { result, page, pages, setPage } = usePagedData(
+  const { result, page, pages, setPage, total } = usePagedData(
     "/interviews",
     { search, jobId, interviewerId },
     view === "list",
@@ -159,6 +159,7 @@ export function useInterviews() {
     calendar,
     result,
     page,
+    total,
     pages,
     setPage,
     interviewDetail,

@@ -88,13 +88,11 @@ it("shows a semantic empty table and changes the requested page", () => {
   );
   expect(screen.getByRole("columnheader", { name: "Mã" })).toBeTruthy();
   expect(screen.getByText("Chưa có dữ liệu.")).toBeTruthy();
-  expect(
-    screen
-      .getByRole("button", { name: "Trang 2" })
-      .getAttribute("aria-current"),
-  ).toBe("page");
-  fireEvent.click(screen.getByRole("button", { name: "Trang 3" }));
+  expect(screen.getByText("Trang 2 / 4")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Sau/ }));
   expect(onChange).toHaveBeenCalledWith(3);
+  fireEvent.click(screen.getByRole("button", { name: /Trước/ }));
+  expect(onChange).toHaveBeenCalledWith(1);
 });
 
 it("submits JD fields using API keys and accepts empty skills", () => {

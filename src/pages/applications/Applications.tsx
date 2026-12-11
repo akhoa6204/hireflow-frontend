@@ -127,8 +127,6 @@ export function Applications() {
             {(value) => (
               <ApplicationTable
                 rows={list(value?.data)}
-                total={value?.meta?.total}
-                page={model.page}
                 lead={lead}
                 actorId={user.id}
                 owners={ownerOptions}
@@ -136,7 +134,7 @@ export function Applications() {
               />
             )}
           </Data>
-          {model.pages > 1 && <Pagination page={model.page} pages={model.pages} onChange={model.setPage} />}
+          {model.pages > 1 && <Pagination page={model.page} pages={model.pages} total={model.total} onChange={model.setPage} />}
         </>
       )}
     </div>

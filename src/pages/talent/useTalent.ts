@@ -14,6 +14,7 @@ export function useTalent() {
     page,
     pages,
     setPage,
+    total,
   } = usePagedData("/talent-pool", filters);
   const jobs = useData("/jobs?status=OPEN&assigned=true&limit=100");
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -30,6 +31,7 @@ export function useTalent() {
   return {
     q,
     page,
+    total,
     pages,
     setPage,
     pendingRevokeId,
