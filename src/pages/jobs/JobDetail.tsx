@@ -3,6 +3,7 @@ import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { JobGroupAllocation, type Change } from "./JobGroupAllocation";
+import { JobAssignments } from "./JobAssignments";
 import { JobDescription } from "./JobDescription";
 import { initialJobFields, JobFields, type JobFieldValues } from "./JobFields";
 import { useJobDetail } from "./useJobDetail";
@@ -219,7 +220,7 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
         </div>
         <ol
           aria-label="Trạng thái tuyển dụng"
-          className="m-0 flex list-none flex-wrap gap-1 rounded-lg border border-line bg-surface p-1"
+          className="m-0 flex list-none flex-wrap gap-1 border border-line bg-white p-1"
         >
           {Object.keys(jobTransitions).map((status) => {
             const current = status === (job?.status ?? "DRAFT");
@@ -230,7 +231,7 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
               !a.busy &&
               jobTransitions[job.status]?.includes(status);
             const style = current
-              ? "bg-accent text-white"
+              ? "bg-ink text-white"
               : available
                 ? "text-ink hover:bg-accent-soft"
                 : "text-muted";
@@ -239,14 +240,14 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
                 {available ? (
                   <button
                     type="button"
-                    className={`rounded-md border-0 bg-transparent px-3 py-2 text-sm ${style}`}
+                    className={`border-0 bg-transparent px-3 py-2 text-sm ${style}`}
                     onClick={() => transitionJob(status)}
                   >
                     {displayLabel(status)}
                   </button>
                 ) : (
                   <span
-                    className={`block rounded-md px-3 py-2 text-sm ${style}`}
+                    className={`block px-3 py-2 text-sm ${style}`}
                   >
                     {displayLabel(status)}
                   </span>
@@ -297,6 +298,9 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
         changes={changes}
         setChanges={setChanges}
       />
+      {job && !model.admin && (
+        <JobAssignments job={job} groupId={model.groupId} canEdit={model.lead} />
+      )}
     </>
   );
 }
