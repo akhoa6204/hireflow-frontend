@@ -1,11 +1,12 @@
+import { publicContainer } from "../shell";
 import { Link } from "react-router-dom";
-import { policyLinks } from "../PublicSite";
+import { policyLinks } from "../publicConfig";
 import { ToolLogo } from "./ToolLogo";
-import { googleLogo, googleTools, landingContainer } from "./landingContent";
+import { googleLogo, googleTools } from "./landingContent";
 
 export function GoogleDataSection() {
   return (
-    <section id="du-lieu" aria-labelledby="du-lieu-title" className={`${landingContainer} flex scroll-mt-4 flex-wrap gap-12 py-24`}>
+    <section id="du-lieu" aria-labelledby="du-lieu-title" className={`${publicContainer} flex scroll-mt-4 flex-wrap gap-12 py-24`}>
       <div className="min-w-0 flex-[1_1_22rem]">
         <h2 id="du-lieu-title" className="m-0 text-[clamp(2.5rem,5vw,3.5rem)] leading-[1.02] font-black tracking-[-0.045em]">
           Dữ liệu Google, nói rõ từng dòng.

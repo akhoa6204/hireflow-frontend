@@ -1,11 +1,11 @@
+import { publicContainer, darkAction } from "../shell";
 import { Link } from "react-router-dom";
-import { supportEmail } from "../PublicSite";
-import { darkAction, landingContainer } from "./landingContent";
+import { supportEmail } from "../publicConfig";
 
 export function LandingCallToAction() {
   return (
     <section aria-labelledby="bat-dau-title" className="border-t border-ink">
-      <div className={`${landingContainer} flex flex-wrap items-end justify-between gap-7 pt-18 pb-14`}>
+      <div className={`${publicContainer} flex flex-wrap items-end justify-between gap-7 pt-18 pb-14`}>
         <h2 id="bat-dau-title" className="m-0 text-[clamp(3.5rem,13vw,12.5rem)] leading-[0.9] font-black tracking-[-0.07em] text-accent">
           Bắt đầu.
         </h2>

@@ -1,5 +1,6 @@
+import { publicContainer } from "../shell";
 import { ToolLogo } from "./ToolLogo";
-import { chapters, googleLogo, landingContainer, type Chapter, type ChapterTag } from "./landingContent";
+import { chapters, googleLogo, type Chapter, type ChapterTag } from "./landingContent";
 
 function ChapterTagLabel({ label, tool }: ChapterTag) {
   return (
@@ -13,7 +14,7 @@ function ChapterTagLabel({ label, tool }: ChapterTag) {
 function ChapterBlock({ id, index, word, title, body, tags, highlight }: Chapter) {
   return (
     <article id={id} aria-labelledby={`${id}-title`} className="scroll-mt-4 border-b border-line">
-      <div className={`${landingContainer} flex flex-wrap gap-x-16 gap-y-8 py-16`}>
+      <div className={`${publicContainer} flex flex-wrap gap-x-16 gap-y-8 py-16`}>
         <div className="min-w-0 flex-[1_1_22rem]">
           <p className="m-0 font-mono text-[0.8125rem] text-muted">{index}</p>
           <p aria-hidden="true" className={`m-0 mt-2 text-[clamp(3.5rem,8vw,6rem)] leading-none font-black tracking-[-0.05em] ${highlight ? "text-accent" : "text-ink"}`}>

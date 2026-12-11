@@ -1,9 +1,10 @@
-import { landingContainer, retiredTasks } from "./landingContent";
+import { publicContainer } from "../shell";
+import { retiredTasks } from "./landingContent";
 
 export function RetiredTasks() {
   return (
     <section aria-labelledby="retired-tasks-title" className="bg-ink text-white">
-      <div className={`${landingContainer} py-24`}>
+      <div className={`${publicContainer} py-24`}>
         <h2 id="retired-tasks-title" className="m-0 font-mono text-[0.8125rem] font-medium text-slate-400">VÀ BẠN KHÔNG CẦN THÊM</h2>
         <ul className="m-0 mt-5 flex list-none flex-col p-0">
           {retiredTasks.map((task) => (
