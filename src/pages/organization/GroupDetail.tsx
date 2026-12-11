@@ -1,6 +1,7 @@
+import { Section } from "../../components/erp";
 import { useId, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Button, Data, Field, Panel } from "../../components/ui";
+import { Button, Data, Field } from "../../components/ui";
 import { api } from "../../services/http";
 import { useAction } from "../../hooks/useRequests";
 import { list } from "../../lib/format";
@@ -44,8 +45,8 @@ function GroupEditor() {
   const canEdit = canManage && (creating || Boolean(group));
   const leave = () => navigate("/groups");
   return (
-    <>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="m-0 text-3xl font-bold tracking-tight">
             {creating ? "Nhóm tuyển dụng mới" : originalName || "Chi tiết nhóm"}
@@ -86,7 +87,8 @@ function GroupEditor() {
       </header>
 
       {canEdit && (
-        <Panel title="Thông tin nhóm">
+        <Section title="Thông tin nhóm">
+      <div className="pt-4">
           <form
             id={groupFormId}
             onSubmit={async (event) => {
@@ -130,11 +132,13 @@ function GroupEditor() {
               />
             </fieldset>
           </form>
-        </Panel>
+          </div>
+    </Section>
       )}
 
       {!creating && canManage && group && (
-        <Panel title="Sao lưu CV trên Google Drive">
+        <Section title="Sao lưu CV trên Google Drive">
+      <div className="pt-4">
           <form className="flex flex-wrap items-end gap-3" onSubmit={async (event) => {
             event.preventDefault();
             const url = (driveDraft ?? (folderId ? `https://drive.google.com/drive/folders/${folderId}` : "")).trim();
@@ -159,7 +163,8 @@ function GroupEditor() {
           )}
           <DriveBackupStatus groupId={group.id} />
           <p className="mb-0 text-sm text-muted">Tài khoản Google của trưởng nhóm cần cấp quyền ghi vào thư mục.</p>
-        </Panel>
+          </div>
+    </Section>
       )}
 
       {group || (creating && canManage) ? (
@@ -195,6 +200,6 @@ function GroupEditor() {
       >
         Các chỉnh sửa chưa lưu sẽ bị mất khi bạn quay về danh sách nhóm.
       </ConfirmActionDialog>
-    </>
+    </div>
   );
 }

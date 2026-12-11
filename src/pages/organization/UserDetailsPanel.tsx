@@ -1,6 +1,7 @@
+import { Section } from "../../components/erp";
 import type { FormEventHandler } from "react";
 import { roleLabels } from "../../lib/labels";
-import { Button, Field, Panel, Select } from "../../components/ui";
+import { Button, Field, Select } from "../../components/ui";
 import { fmt } from "../../lib/format";
 
 import type { Row } from "../../services/types";
@@ -34,7 +35,8 @@ export function UserDetailsPanel({
     (user.role === "HR_LEAD" && (actor.role === "ADMIN" || actor.id === user.id))
   );
   return (
-    <Panel title="Thông tin tài khoản">
+    <Section title="Thông tin tài khoản">
+      <div className="pt-4">
       <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
         {!canEditRole && (
           <div>
@@ -106,6 +108,7 @@ export function UserDetailsPanel({
           <UserHandoverDialog model={model} />
         </div>
       )}
-    </Panel>
+      </div>
+    </Section>
   );
 }

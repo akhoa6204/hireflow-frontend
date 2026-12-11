@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Button, Data, Field, Head, Panel } from "../../components/ui";
+import { Button, Data, Field } from "../../components/ui";
+import { Eyebrow, Section } from "../../components/erp";
+import { TeamKpis, TeamWorkload } from "./TeamOverview";
 import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { useCurrentUser } from "../../hooks/useCurrentUser";
 import { useGoogleConnection } from "../../hooks/useGoogleConnection";
@@ -47,8 +49,14 @@ export function TeamMembers({ groupId }: { groupId: string }) {
   }
 
   return (
-    <>
-      <Head title="Nhóm của tôi">
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <Eyebrow>Tổ chức · {group?.name ?? "Nhóm tuyển dụng"}</Eyebrow>
+          <h1 className="m-0 mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Nhóm của tôi</h1>
+          {group?.description && <p className="m-0 mt-1 text-sm text-muted">{group.description}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
         {groupId && (
           <Button type="button" variant="secondary" disabled={model.action.busy || leaveAction.busy}
             onClick={() => setConfirmLeave(true)}>
@@ -69,15 +77,18 @@ export function TeamMembers({ groupId }: { groupId: string }) {
             Lưu
           </Button>
         )}
-      </Head>
+        </div>
+      </header>
+      {groupId && <TeamKpis />}
       {awaitingAppointment && (
         <p className="mb-4 text-sm text-muted" role="status">
           Đợt bàn giao tạm đang chờ Admin bổ nhiệm. Các vị trí chưa đóng trong đợt này sẽ được chuyển khi Admin xác nhận.
         </p>
       )}
-      <Panel title="Thành viên">
+      {groupId && actor.role === "HR_LEAD" && <TeamWorkload />}
+      <Section title="Thành viên">
         {groupId ? (
-          <>
+          <div className="pt-4">
             <div className="mb-4 w-full sm:max-w-92">
               <Field
                 label="Tìm theo tên hoặc email"
@@ -116,14 +127,14 @@ export function TeamMembers({ groupId }: { groupId: string }) {
             {model.users.isError && (
               <p role="alert">Không tải được danh sách tài khoản chưa thuộc nhóm.</p>
             )}
-          </>
+          </div>
         ) : (
           <p className="text-muted">Tài khoản của bạn chưa thuộc nhóm tuyển dụng.</p>
         )}
-      </Panel>
+      </Section>
       {model.canManageMembers && group && (
-        <Panel title="Sao lưu CV trên Google Drive">
-          <form onSubmit={(event) => {
+        <Section title="Sao lưu CV trên Google Drive">
+          <form className="pt-4" onSubmit={(event) => {
             event.preventDefault();
             const url = inputUrl.trim();
             if (folderAction.busy || !folderChanged) return;
@@ -187,7 +198,7 @@ export function TeamMembers({ groupId }: { groupId: string }) {
             </p>
           </form>
           <DriveBackupStatus />
-        </Panel>
+        </Section>
       )}
       {group && actor.role === "HR_LEAD" && (
         <LeadTransitionPanel groupId={groupId} isAdmin={false} members={list(group.users)} disabled={dirty} />
@@ -209,6 +220,6 @@ export function TeamMembers({ groupId }: { groupId: string }) {
           : "HireFlow sẽ ngắt các biểu mẫu bạn đã kết nối với nhóm khi bạn rời."}
         {dirty && " Các thay đổi thành viên chưa lưu sẽ bị bỏ."}
       </ConfirmActionDialog>
-    </>
+    </div>
   );
 }

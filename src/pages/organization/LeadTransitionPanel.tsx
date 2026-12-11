@@ -1,5 +1,6 @@
+import { Section } from "../../components/erp";
 import { useState } from "react";
-import { Button, Data, Panel, Select } from "../../components/ui";
+import { Button, Data, Select } from "../../components/ui";
 import { ConfirmActionDialog } from "../../components/ui/ConfirmActionDialog";
 import { useAction, useData } from "../../hooks/useRequests";
 import { api } from "../../services/http";
@@ -52,7 +53,8 @@ export function LeadTransitionPanel({
   const title = "Thay trưởng nhóm";
 
   return (
-    <Panel title={title}>
+    <Section title={title}>
+      <div className="pt-4">
       <Data q={query}>
         {() => (
           <div className="grid gap-3">
@@ -147,6 +149,7 @@ export function LeadTransitionPanel({
           ? <><strong>{candidate?.fullName}</strong> sẽ trở thành trưởng nhóm. {retain ? "Người cũ sẽ ở lại nhóm với vai trò chuyên viên." : "Người cũ sẽ được gỡ khỏi nhóm sau khi bàn giao."} Các vị trí chưa đóng đủ điều kiện sẽ chuyển cho trưởng nhóm mới.</>
           : <><strong>{candidate?.fullName}</strong> sẽ nhận tạm hồ sơ và lịch phỏng vấn đang xử lý của trưởng nhóm hiện tại. Admin sẽ xác nhận người giữ vai trò trưởng nhóm.</>}
       </ConfirmActionDialog>
-    </Panel>
+      </div>
+    </Section>
   );
 }

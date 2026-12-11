@@ -28,3 +28,4 @@ coverage/
 !/test/interviews.test.tsx
 !/test/intake.test.tsx
 !/test/reports.test.tsx
+!/test/organization.test.tsx

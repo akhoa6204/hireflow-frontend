@@ -1,7 +1,7 @@
+import { Section } from "../../components/erp";
 import { fmt, list } from "../../lib/format";
 import {
-  Data, Panel,
-  Pill, DataTable
+  Data, Pill, DataTable
 } from "../../components/ui";
 
 import type { useUsers } from "./useUsers";
@@ -12,7 +12,8 @@ export function TeamFormsPanel({ model }: { model: ReturnType<typeof useUsers> }
   } = model;
 
   return (
-    <Panel title="Biểu mẫu của nhóm">
+    <Section title="Biểu mẫu của nhóm">
+      <div className="pt-4">
       <Data q={forms}>
         {(data) => (
           <DataTable
@@ -30,6 +31,7 @@ export function TeamFormsPanel({ model }: { model: ReturnType<typeof useUsers> }
           />
         )}
       </Data>
-    </Panel>
+      </div>
+    </Section>
   );
 }

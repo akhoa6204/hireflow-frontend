@@ -1,4 +1,4 @@
-import { Panel } from "../../components/ui";
+import { Section } from "../../components/erp";
 import type { Row } from "../../services/types";
 import { GroupMembersTable } from "./GroupMembersTable";
 import type { useGroupDetail } from "./useGroupDetail";
@@ -19,7 +19,8 @@ export function GroupMembersPanel({
   onChange: (ids: string[]) => void;
 }) {
   return (
-    <Panel title="Thành viên">
+    <Section title="Thành viên">
+      <div className="pt-4">
       <GroupMembersTable
         members={members}
         available={model.availableMembers}
@@ -31,6 +32,7 @@ export function GroupMembersPanel({
         onToggleRemove={onToggleRemove}
         canRemoveMember={model.canRemoveMember}
       />
-    </Panel>
+      </div>
+    </Section>
   );
 }

@@ -32,8 +32,8 @@ function UserEditor() {
   const listPath = isAdmin ? "/users" : "/team";
 
   return (
-    <>
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <h1 className="m-0 wrap-anywhere text-3xl font-bold tracking-tight">
             {user?.fullName || "Chi tiết tài khoản"}
@@ -155,6 +155,6 @@ function UserEditor() {
       >
         Người dùng sẽ có thể đăng nhập lại và cần kết nối lại tài khoản Google.
       </ConfirmActionDialog>
-    </>
+    </div>
   );
 }
