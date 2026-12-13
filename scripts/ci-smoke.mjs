@@ -27,8 +27,9 @@ try {
   await page.goto(origin + "/does-not-exist");
   await page.getByRole("heading", { name: "Không tìm thấy trang" }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-  await page.getByRole("link", { name: "Về trang tổng quan" }).click();
-  await page.waitForURL("**/login");
+  assert.equal(await page.getByText("/does-not-exist", { exact: true }).count(), 1);
+  await page.getByRole("link", { name: "Về trang chủ" }).click();
+  await page.waitForURL(origin + "/");
   await page.goto(origin + "/applications");
   await page.waitForURL("**/login");
   await page.getByRole("heading", { name: "Chào mừng trở lại" }).waitFor();
