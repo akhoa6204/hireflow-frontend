@@ -41,7 +41,9 @@ flowchart LR
 
 ## Screenshots
 
-The workspace uses a flat ERP layout: white surfaces, ink rules, mono labels and dense tables. Every image below comes from the current build with fictional data served by a local fixture API.
+The workspace uses a flat ERP layout: white surfaces, mono labels and dense tables, with the brand teal (`accent`, #0F766E) on primary buttons, selected tabs, rules and charts. Every image below comes from the current build with fictional data served by a local fixture API.
+
+The design system, every screen at desktop, tablet and mobile width, and a clickable prototype with dialogs are in the [Figma file](https://www.figma.com/design/TGUicVcfANqVB3JBozQ1JO).
 
 ![HireFlow landing page](docs/assets/screenshots/landing.jpg)
 
