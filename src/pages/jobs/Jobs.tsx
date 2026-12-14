@@ -95,7 +95,7 @@ export function Jobs() {
           {canManage && (
             <Link
               to="/jobs/new"
-              className="inline-flex min-h-10 items-center gap-2 bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-10 items-center gap-2 bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <WorkspaceIcon name="add" /> Tạo vị trí
             </Link>
@@ -245,7 +245,7 @@ function JobRows({
   const assignees = (row: Row) => list(row.groups).find((group: Row) => group.active)?._count?.assignments ?? 0;
   return (
     <>
-      <ul className="m-0 list-none border-t border-ink p-0 md:hidden">
+      <ul className="m-0 list-none border-t border-accent p-0 md:hidden">
         {rows.map((row) => {
           const [label, tone] = statusText[row.status as JobStatus] ?? [row.status, "gray"];
           return (
@@ -272,7 +272,7 @@ function JobRows({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[56rem] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+            <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
               {["Mã", "Vị trí", "Phụ trách", "Pipeline", "Đã tuyển", "Đã mở", "Hạn tuyển", "Trạng thái", ...(lead ? [""] : [])].map((label, index) => (
                 <th key={index} scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">{label}</th>
               ))}

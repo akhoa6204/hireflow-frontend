@@ -90,7 +90,7 @@ export function ApplicationTable({
   return (
     <div className="grid gap-3">
       {visible.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 bg-ink px-4 py-3 text-white" role="region" aria-label="Thao tác hàng loạt">
+        <div className="flex flex-wrap items-center gap-2 bg-accent px-4 py-3 text-white" role="region" aria-label="Thao tác hàng loạt">
           <strong className="mr-2 text-sm">{visible.length} hồ sơ đã chọn</strong>
           {commonNext.map((stage) => (
             <BulkButton key={stage} onClick={() => setPending({ kind: "stage", to: stage })}>Chuyển sang {stageLabels[stage]}</BulkButton>
@@ -101,7 +101,7 @@ export function ApplicationTable({
               <select
                 value=""
                 onChange={(event) => event.target.value && setPending({ kind: "owner", to: event.target.value })}
-                className="border-0 bg-ink text-sm text-white"
+                className="border-0 bg-accent text-sm text-white"
               >
                 <option value="">Chọn…</option>
                 {owners.map(([id, name]) => (
@@ -120,7 +120,7 @@ export function ApplicationTable({
       )}
       {report && <p className="m-0 bg-amber-50 px-4 py-3 text-sm text-amber-900">{report}</p>}
 
-      <ul className="m-0 list-none border-t border-ink p-0 md:hidden">
+      <ul className="m-0 list-none border-t border-accent p-0 md:hidden">
         {rows.map((row) => (
           <li key={row.id} className="flex items-start gap-3 border-b border-line py-3">
             <input
@@ -151,7 +151,7 @@ export function ApplicationTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[60rem] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+            <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
               <th scope="col" className="w-10 px-3 py-2.5">
                 <input
                   type="checkbox"

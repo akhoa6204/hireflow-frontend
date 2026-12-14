@@ -22,7 +22,7 @@ export function CandidateScorecard({ interviews, interviewers }: { interviews: R
               <div key={label} className="grid grid-cols-[minmax(0,1fr)_6rem_2.5rem] items-center gap-2 text-sm">
                 <dt className="text-ink">{label}</dt>
                 <dd className="m-0 h-1.5 bg-slate-100" aria-hidden="true">
-                  <span className="block h-full bg-ink" style={{ width: `${(value / 5) * 100}%` }} />
+                  <span className="block h-full bg-accent" style={{ width: `${(value / 5) * 100}%` }} />
                 </dd>
                 <dd className="m-0 text-right font-mono text-xs">{value.toLocaleString("vi-VN", { minimumFractionDigits: 1 })}</dd>
               </div>

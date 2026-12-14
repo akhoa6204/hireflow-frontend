@@ -131,7 +131,7 @@ export function CandidateActivity({
             className="block w-full resize-y border-0 p-3 font-[inherit] text-sm text-ink outline-none"
           />
           <div className="flex justify-end border-t border-line bg-slate-50 px-2 py-2">
-            <button type="submit" disabled={busy || !note.trim()} className="min-h-8 border-0 bg-ink px-3 text-sm font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={busy || !note.trim()} className="min-h-8 border-0 bg-accent px-3 text-sm font-semibold text-white disabled:opacity-50">
               Lưu ghi chú
             </button>
           </div>
@@ -144,7 +144,7 @@ export function CandidateActivity({
           <div className="flex items-center justify-between gap-3 py-3">
             <p className="m-0 text-xs text-muted">Chỉ hiện thư trong hộp thư Google của bạn có gắn với hồ sơ này.</p>
             {onEmail && (
-              <button type="button" onClick={onEmail} className="min-h-8 shrink-0 border border-solid border-ink bg-white px-3 text-sm font-semibold text-ink hover:bg-ink hover:text-white">
+              <button type="button" onClick={onEmail} className="min-h-8 shrink-0 border border-solid border-accent bg-white px-3 text-sm font-semibold text-ink hover:bg-accent hover:text-white">
                 Soạn email
               </button>
             )}

@@ -34,7 +34,7 @@ function ShareBars({ rows, empty }: { rows: { label: string; count: number }[]; 
           <div key={row.label} className="grid grid-cols-[7rem_minmax(0,1fr)_2.5rem_3rem] items-center gap-3 text-sm">
             <dt className="truncate text-ink">{row.label}</dt>
             <dd className="m-0 h-3 bg-slate-100" aria-hidden="true">
-              <span className="block h-full bg-ink" style={{ width: `${share}%` }} />
+              <span className="block h-full bg-accent" style={{ width: `${share}%` }} />
             </dd>
             <dd className="m-0 text-right font-semibold tabular-nums text-ink">{row.count}</dd>
             <dd className="m-0 text-right font-mono text-xs text-muted">{share}%</dd>
@@ -94,7 +94,7 @@ export function ReportResults({ data, mine }: { data: ReportData; mine: boolean 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[40rem] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                   <th scope="col" className={th}>Vị trí</th>
                   <th scope="col" className={`${th} text-right`}>Hồ sơ mới</th>
                   <th scope="col" className={`${th} text-right`}>Tuyển trong kỳ</th>
@@ -129,7 +129,7 @@ export function ReportResults({ data, mine }: { data: ReportData; mine: boolean 
             <div className="overflow-x-auto">
               <table className="w-full min-w-[44rem] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                  <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                     <th scope="col" className={th}>Người phụ trách</th>
                     {ownerStages.map((stage) => (
                       <th key={stage} scope="col" className={`${th} text-right`}>{stageLabels[stage]}</th>

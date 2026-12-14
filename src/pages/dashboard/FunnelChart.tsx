@@ -12,7 +12,7 @@ export function FunnelChart({ rows }: { rows: { stage: string; count: number }[]
             <div key={row.stage} className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.5rem_3rem] items-center gap-3 text-sm">
               <dt className="text-ink">{stageLabels[row.stage]}</dt>
               <dd className="m-0 h-4 bg-slate-100" aria-hidden="true">
-                <span className={`block h-full ${row.stage === "HIRED" ? "bg-accent" : "bg-ink"}`} style={{ width: `${share}%` }} />
+                <span className={`block h-full ${row.stage === "HIRED" ? "bg-accent" : "bg-accent"}`} style={{ width: `${share}%` }} />
               </dd>
               <dd className="m-0 text-right font-semibold tabular-nums text-ink">{row.count}</dd>
               <dd className="m-0 text-right font-mono text-xs text-muted">{share}%</dd>

@@ -145,7 +145,7 @@ function RoleBars({ data }: { data: AdminSummary }) {
               {hint && <span className="block truncate text-xs text-muted">{hint}</span>}
             </dt>
             <dd className="m-0 h-1.5 bg-slate-100" aria-hidden="true">
-              <span className="block h-full bg-ink" style={{ width: `${(count / max) * 100}%` }} />
+              <span className="block h-full bg-accent" style={{ width: `${(count / max) * 100}%` }} />
             </dd>
             <dd className="m-0 text-right font-semibold tabular-nums">{count}</dd>
           </div>
@@ -161,7 +161,7 @@ function GroupsTable({ groups }: { groups: AdminSummary["groups"] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[36rem] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+          <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
             {["Nhóm", "Trưởng nhóm", "Thành viên", "Vị trí mở", "Hồ sơ", "Sao lưu Drive"].map((label) => (
               <th key={label} scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">{label}</th>
             ))}

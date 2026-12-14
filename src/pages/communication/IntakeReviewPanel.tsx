@@ -90,7 +90,7 @@ export function IntakeReviewPanel({ model }: { model: ReturnType<typeof useInbox
               <form
                 key={r.id}
                 onSubmit={approve}
-                className="mt-5 grid gap-4 border-t border-ink pt-4"
+                className="mt-5 grid gap-4 border-t border-accent pt-4"
               >
                 <p className="m-0 text-sm">
                   Gợi ý:{" "}

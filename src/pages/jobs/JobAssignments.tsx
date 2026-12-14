@@ -49,7 +49,7 @@ export function JobAssignments({ job, groupId, canEdit }: { job: Row; groupId: s
             <button
               type="button"
               onClick={start}
-              className="min-h-8 border border-solid border-ink bg-white px-3 text-sm font-semibold text-ink hover:bg-ink hover:text-white"
+              className="min-h-8 border border-solid border-accent bg-white px-3 text-sm font-semibold text-ink hover:bg-accent hover:text-white"
             >
               Giao lại
             </button>
@@ -60,7 +60,7 @@ export function JobAssignments({ job, groupId, canEdit }: { job: Row; groupId: s
           <legend className="sr-only">Chọn người phụ trách</legend>
           <div className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
             {list(members.data).map((person: Person) => (
-              <label key={person.id} className="flex items-center gap-2 border border-line px-3 py-2 text-sm text-ink has-[:checked]:border-ink">
+              <label key={person.id} className="flex items-center gap-2 border border-line px-3 py-2 text-sm text-ink has-[:checked]:border-accent">
                 <input
                   type="checkbox"
                   checked={selected.includes(person.id)}
@@ -80,7 +80,7 @@ export function JobAssignments({ job, groupId, canEdit }: { job: Row; groupId: s
               type="button"
               disabled={action.busy}
               onClick={() => void save()}
-              className="min-h-9 border-0 bg-ink px-4 text-sm font-semibold text-white hover:bg-accent disabled:opacity-60"
+              className="min-h-9 border-0 bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
             >
               Lưu ({selected.length})
             </button>

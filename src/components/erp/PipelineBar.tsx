@@ -1,5 +1,5 @@
 const stages = ["SCREENING", "INTERVIEW", "EVALUATION", "OFFER"] as const;
-const shades = ["bg-ink", "bg-slate-600", "bg-slate-400", "bg-slate-300"];
+const shades = ["bg-accent", "bg-teal-500", "bg-teal-300", "bg-teal-100"];
 
 /** Stacked bar of active pipeline stages, with "5 · 3 · 2 · 1 · N hồ sơ" under it. */
 export function PipelineBar({ counts, total }: { counts: Partial<Record<string, number>>; total?: number }) {

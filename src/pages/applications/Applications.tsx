@@ -78,7 +78,7 @@ export function Applications() {
             <Link
               to="/applications/new"
               state={model.detailState}
-              className="inline-flex min-h-10 items-center gap-2 bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-ink"
+              className="inline-flex min-h-10 items-center gap-2 bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-accent-hover"
             >
               <WorkspaceIcon name="add" /> Thêm ứng viên
             </Link>
@@ -147,7 +147,7 @@ function QuickChip({ active, onClick, children }: { active: boolean; onClick: ()
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className="min-h-9 border border-solid border-line bg-white px-3 text-sm font-semibold text-ink hover:bg-canvas aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+      className="min-h-9 border border-solid border-line bg-white px-3 text-sm font-semibold text-ink hover:bg-canvas aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
     >
       {children}
     </button>

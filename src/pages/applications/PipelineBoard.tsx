@@ -107,7 +107,7 @@ export function PipelineBoard({
                       }}
                       className={`min-h-48 bg-slate-50 p-2 ${over === stage ? "outline-2 outline-dashed outline-accent" : ""}`}
                     >
-                      <header className="mb-2 flex items-center justify-between border-b border-ink px-1 pb-2">
+                      <header className="mb-2 flex items-center justify-between border-b border-accent px-1 pb-2">
                         <Chip tone={stageTones[stage]}>{stageLabels[stage]}</Chip>
                         <span className="font-mono text-xs font-semibold text-ink">{cards.length}</span>
                       </header>
@@ -156,7 +156,7 @@ function Card({ row, targets, onMove }: { row: Row; targets: string[]; onMove: (
     <li
       draggable={targets.length > 0}
       onDragStart={(event) => event.dataTransfer.setData("text/plain", row.id)}
-      className={`border bg-white p-3 ${row.pendingProposal ? "border-ink" : "border-line"} ${targets.length ? "cursor-grab" : ""}`}
+      className={`border bg-white p-3 ${row.pendingProposal ? "border-accent" : "border-line"} ${targets.length ? "cursor-grab" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <Link to={`/applications/${row.id}`} className="min-w-0 font-semibold text-ink no-underline hover:underline">

@@ -41,7 +41,7 @@ export function IntakeQueuePanel({ model }: { model: ReturnType<typeof useInboxR
                     onClick={() => setSelected(x.id)}
                     className={
                       "block w-full cursor-pointer border-0 border-l-2 border-solid px-3 py-3 text-left text-ink hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent " +
-                      (selected === x.id ? "border-ink bg-accent-soft" : "border-transparent bg-white")
+                      (selected === x.id ? "border-accent bg-accent-soft" : "border-transparent bg-white")
                     }
                   >
                     <span className="block truncate text-sm font-semibold">{intakeTitle(x)}</span>

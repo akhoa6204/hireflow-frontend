@@ -30,7 +30,7 @@ export function JobsTable({ rows }: { rows: JobRow[] }) {
     <div className="hidden overflow-x-auto sm:block">
       <table className="w-full min-w-[40rem] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+          <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
             <th scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">Mã</th>
             <th scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">Vị trí</th>
             <th scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal" title="Sàng lọc · Phỏng vấn · Đánh giá · Đề nghị">Lọc · PV · ĐG · ĐN</th>

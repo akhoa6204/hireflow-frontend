@@ -41,7 +41,7 @@ export function StageStepper({
             : done
               ? "border-accent"
               : stage === target
-                ? "border-ink bg-slate-50"
+                ? "border-accent bg-slate-50"
                 : "border-line";
           return (
             <li key={stage} aria-current={isCurrent ? "step" : undefined}>

@@ -5,7 +5,7 @@ type ButtonProps = ComponentPropsWithoutRef<"button"> & {
 };
 
 const variants = {
-  primary: "border-transparent bg-accent text-white in-[.erp]:bg-ink",
+  primary: "border-transparent bg-accent text-white in-[.erp]:bg-accent",
   secondary: "border-line bg-white text-ink",
   danger: "border-[#ecc6cb] bg-[#fff0f0] text-[#9e2935]",
 } as const;

@@ -25,7 +25,7 @@ export function Reports() {
           type="button"
           disabled={!report.data}
           onClick={() => report.data && exportReport(report.data, bounds.label)}
-          className="min-h-10 cursor-pointer border border-solid border-ink bg-white px-4 text-sm font-semibold text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
+          className="min-h-10 cursor-pointer border border-solid border-accent bg-white px-4 text-sm font-semibold text-ink hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-accent"
         >
           Xuất CSV
         </button>

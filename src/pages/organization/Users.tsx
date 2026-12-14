@@ -32,7 +32,7 @@ export function Users() {
         <button
           type="button"
           onClick={() => navigate("/users/new")}
-          className="min-h-10 cursor-pointer border-0 bg-ink px-4 text-sm font-semibold text-white hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-h-10 cursor-pointer border-0 bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           + Mời tài khoản
         </button>

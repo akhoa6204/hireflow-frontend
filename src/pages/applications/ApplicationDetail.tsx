@@ -203,7 +203,7 @@ function CandidateEditor() {
         const canReject = edit && pipeline.options.includes("REJECTED");
         return (
           <div className="grid gap-5">
-            <header className="flex flex-wrap items-start justify-between gap-4 border-b border-ink pb-5">
+            <header className="flex flex-wrap items-start justify-between gap-4 border-b border-accent pb-5">
               <div className="flex min-w-0 items-start gap-4">
                 <span aria-hidden="true" className="hidden size-14 shrink-0 place-items-center bg-slate-100 font-mono text-lg font-bold text-ink sm:grid">
                   {initials(r.candidate?.fullName)}
@@ -239,7 +239,7 @@ function CandidateEditor() {
                   </button>
                 )}
                 {edit && model.dirty && (
-                  <button type="button" disabled={a.busy} onClick={model.saveChanges} className="min-h-10 border-0 bg-ink px-4 text-sm font-semibold text-white hover:bg-accent disabled:opacity-60">
+                  <button type="button" disabled={a.busy} onClick={model.saveChanges} className="min-h-10 border-0 bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60">
                     Lưu thay đổi
                   </button>
                 )}
@@ -254,7 +254,7 @@ function CandidateEditor() {
               }}
             />
             {pipeline.target && (
-              <div className="grid gap-3 border border-ink bg-white px-4 py-3">
+              <div className="grid gap-3 border border-accent bg-white px-4 py-3">
                 <p className="m-0 text-sm text-muted" role="status">
                   {pipeline.isProposal ? (
                     "Sẽ gửi đề nghị tuyển dụng để trưởng nhóm duyệt khi lưu."
