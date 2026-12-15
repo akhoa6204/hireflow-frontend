@@ -15,7 +15,7 @@ export function Section({
 }) {
   return (
     <section className={`min-w-0 ${className}`}>
-      <header className="flex items-baseline justify-between gap-3 border-b border-ink pb-2">
+      <header className="flex items-baseline justify-between gap-3 border-b border-accent pb-2">
         <h2 className="m-0 text-lg font-bold tracking-tight text-ink">{title}</h2>
         {action && (
           <Link to={action.to} className="shrink-0 text-xs text-ink underline underline-offset-2 hover:text-accent">

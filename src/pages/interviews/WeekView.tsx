@@ -47,13 +47,13 @@ export function WeekView({
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="overflow-x-auto">
-        <div className="grid min-w-[44rem] border-t border-ink" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
+        <div className="grid min-w-[44rem] border-t border-accent" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
           {visible.map((day) => {
             const key = dayKey(day);
             const items = byDay.get(key) ?? [];
             return (
               <section key={key} aria-label={dayHeading(day)} className="min-h-64 border-r border-line px-2 last:border-r-0">
-                <h2 className={`m-0 border-b border-ink py-2 text-sm font-bold ${key === today ? "text-accent" : "text-ink"}`}>
+                <h2 className={`m-0 border-b border-accent py-2 text-sm font-bold ${key === today ? "text-accent" : "text-ink"}`}>
                   {dayHeading(day)}
                   {key === today && <span className="ml-1 font-mono text-[10px] uppercase">· hôm nay</span>}
                 </h2>
@@ -84,7 +84,7 @@ export function WeekView({
         {!rows.length && <EmptyRow>Không có lịch phỏng vấn trong tuần này.</EmptyRow>}
       </div>
 
-      <aside aria-label="Chi tiết lịch" className="border-t border-ink pt-3">
+      <aside aria-label="Chi tiết lịch" className="border-t border-accent pt-3">
         {selected ? (
           <Detail interview={selected} user={user} action={action} onEdit={onEdit} />
         ) : (
@@ -139,7 +139,7 @@ function Detail({ interview: i, user, action, onEdit }: { interview: Row; user: 
       </div>
       <div className="flex flex-wrap gap-2">
         {i.meetLink && i.status === "SCHEDULED" && (
-          <a href={i.meetLink} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-ink">
+          <a href={i.meetLink} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center bg-accent px-4 text-sm font-semibold text-white no-underline hover:bg-accent-hover">
             Vào Google Meet
           </a>
         )}

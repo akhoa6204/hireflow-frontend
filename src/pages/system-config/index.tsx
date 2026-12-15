@@ -18,7 +18,7 @@ export function SystemConfigPage() {
         <p className="m-0 mt-1 text-sm text-muted">Thông tin công ty và các dịch vụ tích hợp dùng chung cho toàn hệ thống.</p>
       </header>
 
-      <dl className="m-0 grid grid-cols-1 border-y border-ink sm:grid-cols-3">
+      <dl className="m-0 grid grid-cols-1 border-y border-accent sm:grid-cols-3">
         {providers.map(([key, label]) => {
           const [tone, text] = readiness(states?.[key]);
           return (
@@ -41,7 +41,7 @@ export function SystemConfigPage() {
                 type="button"
                 aria-current={group === key ? "page" : undefined}
                 onClick={() => setGroup(key as Group)}
-                className="-mb-px flex shrink-0 cursor-pointer items-center justify-between gap-3 whitespace-nowrap border-0 border-b-2 border-solid border-transparent bg-transparent px-3 py-2.5 text-left text-sm text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent aria-[current=page]:border-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:mb-0 lg:-ml-px lg:border-b-0 lg:border-l-2"
+                className="-mb-px flex shrink-0 cursor-pointer items-center justify-between gap-3 whitespace-nowrap border-0 border-b-2 border-solid border-transparent bg-transparent px-3 py-2.5 text-left text-sm text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent aria-[current=page]:border-accent aria-[current=page]:font-semibold aria-[current=page]:text-ink lg:mb-0 lg:-ml-px lg:border-b-0 lg:border-l-2"
               >
                 {label}
                 {provider && (

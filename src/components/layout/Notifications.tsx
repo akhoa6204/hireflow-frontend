@@ -118,7 +118,7 @@ export function Notifications({
           <section
             id={menuId}
             aria-label="Thông báo"
-            className="border border-ink bg-surface p-3 shadow-lg sm:p-4"
+            className="border border-accent bg-surface p-3 shadow-lg sm:p-4"
           >
             <h2 className="m-0 mb-3 text-base font-bold text-ink">Thông báo</h2>
             <Data q={query}>

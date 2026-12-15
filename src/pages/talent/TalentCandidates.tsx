@@ -84,7 +84,7 @@ export function TalentCandidates({ model }: { model: ReturnType<typeof useTalent
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[52rem] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                    <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                       {["Ứng viên", "Vị trí trước đây", "Cấp độ", "Kỹ năng", "Thời hạn lưu", ""].map((label, index) => (
                         <th key={index} scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">{label}</th>
                       ))}

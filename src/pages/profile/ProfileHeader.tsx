@@ -12,8 +12,8 @@ export function ProfileHeader({ model }: { model: ReturnType<typeof useProfile> 
         <Eyebrow>Tài khoản · Cá nhân</Eyebrow>
         <h1 className="m-0 mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">Hồ sơ cá nhân</h1>
       </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-4 border-y border-ink py-4">
-        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center bg-ink font-mono text-base font-bold text-white">
+      <div className="flex min-w-0 flex-wrap items-center gap-4 border-y border-accent py-4">
+        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center bg-accent font-mono text-base font-bold text-white">
           {initials}
         </span>
         <div className="min-w-0 flex-1">

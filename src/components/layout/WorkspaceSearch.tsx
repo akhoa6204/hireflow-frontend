@@ -45,7 +45,7 @@ export function WorkspaceSearch({ onNavigate }: { onNavigate: () => void }) {
         aria-label="Tìm kiếm"
         aria-expanded={open}
         aria-controls="workspace-search"
-        className="grid size-9 cursor-pointer place-items-center border border-line bg-surface p-0 text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-accent md:hidden"
+        className="grid size-9 cursor-pointer place-items-center border border-line bg-surface p-0 text-ink hover:border-accent focus-visible:outline-2 focus-visible:outline-accent md:hidden"
         onClick={() => {
           setOpen((current) => !current);
           requestAnimationFrame(() => input.current?.focus());
@@ -59,7 +59,7 @@ export function WorkspaceSearch({ onNavigate }: { onNavigate: () => void }) {
         onSubmit={submit}
         className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full border-b border-line bg-surface p-3 md:static md:flex md:w-full md:max-w-sm md:border-0 md:bg-transparent md:p-0`}
       >
-        <label className="flex h-9 w-full items-center gap-2 border border-line bg-canvas px-3 text-muted focus-within:border-ink">
+        <label className="flex h-9 w-full items-center gap-2 border border-line bg-canvas px-3 text-muted focus-within:border-accent">
           <SearchIcon />
           <span className="sr-only">Tìm ứng viên theo tên hoặc email</span>
           <input

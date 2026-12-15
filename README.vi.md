@@ -23,7 +23,9 @@ Luồng tiêu biểu là mở vị trí, nhận hồ sơ qua Gmail, Forms hoặc
 
 ## Ảnh giao diện
 
-Workspace theo bố cục ERP phẳng: nền trắng, đường kẻ đậm, nhãn mono và bảng dày thông tin. Ảnh chụp từ bản build hiện tại với dữ liệu giả lập.
+Workspace theo bố cục ERP phẳng: nền trắng, nhãn mono và bảng dày thông tin, dùng màu thương hiệu (`accent`, #0F766E) cho nút chính, tab đang chọn, đường kẻ và biểu đồ. Ảnh chụp từ bản build hiện tại với dữ liệu giả lập.
+
+Design system, toàn bộ màn hình ở cỡ desktop, tablet, mobile và prototype bấm thử được (có cả popup) nằm trong [file Figma](https://www.figma.com/design/TGUicVcfANqVB3JBozQ1JO).
 
 ![Trang giới thiệu HireFlow](docs/assets/screenshots/landing.jpg)
 

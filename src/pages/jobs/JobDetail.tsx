@@ -231,7 +231,7 @@ function JobEditor({ job, model }: { job?: Row; model: Model }) {
               !a.busy &&
               jobTransitions[job.status]?.includes(status);
             const style = current
-              ? "bg-ink text-white"
+              ? "bg-accent text-white"
               : available
                 ? "text-ink hover:bg-accent-soft"
                 : "text-muted";

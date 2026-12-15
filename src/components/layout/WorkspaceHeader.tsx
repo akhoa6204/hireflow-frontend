@@ -8,7 +8,7 @@ import { roleLabels } from "../../lib/labels";
 import type { useWorkspaceLayout } from "./useWorkspaceLayout";
 
 const square =
-  "inline-grid size-9 shrink-0 cursor-pointer place-items-center border border-line bg-surface p-0 text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
+  "inline-grid size-9 shrink-0 cursor-pointer place-items-center border border-line bg-surface p-0 text-ink hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 
 export function WorkspaceHeader({ model }: { model: ReturnType<typeof useWorkspaceLayout> }) {
   const { mobileOpen, toggleNavigation, closeNavigation, canConnectGoogle, user, action, logOut } = model;
@@ -44,7 +44,7 @@ export function WorkspaceHeader({ model }: { model: ReturnType<typeof useWorkspa
           <Link
             to="/applications/new"
             onClick={closeNavigation}
-            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap gap-1.5 bg-ink px-3 text-sm font-semibold text-white no-underline hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap gap-1.5 bg-accent px-3 text-sm font-semibold text-white no-underline hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <WorkspaceIcon name="add" />
             <span className="max-xl:sr-only">Thêm ứng viên</span>

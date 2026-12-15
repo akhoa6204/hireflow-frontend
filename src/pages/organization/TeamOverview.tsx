@@ -57,7 +57,7 @@ export function TeamWorkload() {
                     <td className="px-3 py-2.5">
                       <span className="flex items-center gap-2">
                         <span className="h-1.5 w-20 bg-slate-100" aria-hidden="true">
-                          <span className="block h-full bg-ink" style={{ width: `${((row.activeApplications ?? 0) / top) * 100}%` }} />
+                          <span className="block h-full bg-accent" style={{ width: `${((row.activeApplications ?? 0) / top) * 100}%` }} />
                         </span>
                         <span className="font-mono text-xs tabular-nums">{row.activeApplications ?? 0}</span>
                       </span>

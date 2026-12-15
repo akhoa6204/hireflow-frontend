@@ -26,7 +26,7 @@ export function Groups() {
         <button
           type="button"
           onClick={() => navigate("/groups/new")}
-          className="min-h-10 cursor-pointer border-0 bg-ink px-4 text-sm font-semibold text-white hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="min-h-10 cursor-pointer border-0 bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           + Tạo nhóm
         </button>
@@ -67,7 +67,7 @@ export function Groups() {
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[52rem] border-collapse text-sm">
                     <thead>
-                      <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                      <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                         {["Nhóm", "Trưởng nhóm", "Thành viên", "Vị trí mở", "Hồ sơ đang xử lý", "Sao lưu CV"].map((label) => (
                           <th key={label} scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">{label}</th>
                         ))}

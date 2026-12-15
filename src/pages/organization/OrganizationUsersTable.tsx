@@ -91,7 +91,7 @@ export function OrganizationUsersTable({ model }: { model: ReturnType<typeof use
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[60rem] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-ink text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+                    <tr className="border-b border-accent text-left font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
                       {["Tài khoản", "Vai trò", "Nhóm", "Google", "Đăng nhập gần nhất", "Trạng thái", ""].map((label, index) => (
                         <th key={index} scope="col" className="whitespace-nowrap px-3 py-2.5 font-normal">{label}</th>
                       ))}

@@ -11,7 +11,7 @@ export function WorkspaceSidebar({ model }: { model: ReturnType<typeof useWorksp
     <aside
       id="workspace-navigation"
       data-open={mobileOpen}
-      className="fixed bottom-0 left-0 top-16 z-20 hidden w-64 max-w-[85vw] flex-col overflow-y-auto overscroll-contain border-r border-ink bg-surface px-3 py-5 text-ink data-[open=true]:flex max-md:pb-24 lg:sticky lg:bottom-auto lg:top-0 lg:flex lg:h-dvh lg:w-auto"
+      className="fixed bottom-0 left-0 top-16 z-20 hidden w-64 max-w-[85vw] flex-col overflow-y-auto overscroll-contain border-r border-accent bg-surface px-3 py-5 text-ink data-[open=true]:flex max-md:pb-24 lg:sticky lg:bottom-auto lg:top-0 lg:flex lg:h-dvh lg:w-auto"
     >
       <div
         className={
@@ -30,7 +30,7 @@ export function WorkspaceSidebar({ model }: { model: ReturnType<typeof useWorksp
         </Link>
         <button
           type="button"
-          className="hidden size-8 shrink-0 cursor-pointer place-items-center border border-line bg-surface p-0 text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:grid"
+          className="hidden size-8 shrink-0 cursor-pointer place-items-center border border-line bg-surface p-0 text-ink hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:grid"
           aria-label={compact ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
           title={compact ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
           aria-controls="workspace-navigation"
@@ -61,7 +61,7 @@ export function WorkspaceSidebar({ model }: { model: ReturnType<typeof useWorksp
                   title={compact ? linkLabel : undefined}
                   onClick={closeNavigation}
                   className={
-                    "flex min-h-10 items-center gap-3 px-3 text-sm font-medium text-ink no-underline hover:bg-canvas focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-ink aria-[current=page]:font-semibold aria-[current=page]:text-white " +
+                    "flex min-h-10 items-center gap-3 px-3 text-sm font-medium text-ink no-underline hover:bg-canvas focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-white " +
                     (compact ? "lg:justify-center lg:px-0" : "")
                   }
                 >

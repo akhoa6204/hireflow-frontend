@@ -11,14 +11,14 @@ export function WorkspaceBottomNav({ model }: { model: ReturnType<typeof useWork
   return (
     <nav
       aria-label="Điều hướng nhanh"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-ink bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-accent bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {bottomNavigation[user.role].map(([path, label]) => (
         <NavLink
           key={path}
           to={path}
           onClick={closeNavigation}
-          className={`${item} aria-[current=page]:border-ink aria-[current=page]:font-bold aria-[current=page]:text-ink`}
+          className={`${item} aria-[current=page]:border-accent aria-[current=page]:font-bold aria-[current=page]:text-accent`}
         >
           <WorkspaceIcon name={path} />
           {label}
@@ -29,7 +29,7 @@ export function WorkspaceBottomNav({ model }: { model: ReturnType<typeof useWork
         aria-expanded={mobileOpen}
         aria-controls="workspace-navigation"
         onClick={toggleNavigation}
-        className={`${item} cursor-pointer bg-transparent ${mobileOpen ? "border-ink font-bold text-ink" : ""}`}
+        className={`${item} cursor-pointer bg-transparent ${mobileOpen ? "border-accent font-bold text-accent" : ""}`}
       >
         <WorkspaceIcon name="menu" />
         Thêm
